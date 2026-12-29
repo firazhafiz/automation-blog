@@ -1,0 +1,144 @@
+import { getSupabaseAdmin } from "./client";
+import type {
+  AutomationRunRow,
+  RunStatus,
+  StepLogEntry,
+  TriggerType,
+} from "./types";
+
+export async function createRun(input: {
+  trigger_type: TriggerType;
+  model_name: string;
+  topic_id?: string | null;
+}): Promise<AutomationRunRow> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("automation_runs")
+    .insert({
+      trigger_type: input.trigger_type,
+      model_name: input.model_name,
+      topic_id: input.topic_id ?? null,
+      status: "running",
+      current_step: 0,
+      step_logs: [],
+      pipeline_state: {},
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(`Gagal membuat catatan run baru: ${error.message}`);
+  }
+  return data as AutomationRunRow;
+}
+
+export async function getRunById(id: string): Promise<AutomationRunRow | null> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("automation_runs")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Gagal mengambil data run (${id}): ${error.message}`);
+  }
+  return (data as AutomationRunRow | null) ?? null;
+}
+
+export async function listRuns(limit = 50): Promise<AutomationRunRow[]> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("automation_runs")
+    .select("*")
+    .order("started_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw new Error(`Gagal memuat riwayat automasi: ${error.message}`);
+  }
+  return (data ?? []) as AutomationRunRow[];
+}
+
+export type UpdateRunPatch = Partial<{
+  status: RunStatus;
+  topic_id: string | null;
+  article_id: string | null;
+  current_step: number;
+  step_logs: StepLogEntry[];
+  pipeline_state: Record<string, unknown>;
+  error_message: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  grounding_queries: number;
+  estimated_cost_usd: number;
+  estimated_cost_idr: number;
+  duration_ms: number;
+  finished_at: string | null;
+}>;
+
+export async function updateRun(
+  id: string,
+  patch: UpdateRunPatch
+): Promise<AutomationRunRow> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("automation_runs")
+    .update(patch)
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(`Gagal memperbarui run (${id}): ${error.message}`);
+  }
+  return data as AutomationRunRow;
+}
+
+export async function appendStepLog(
+  runId: string,
+  entry: StepLogEntry,
+  extraPatch?: UpdateRunPatch
+): Promise<AutomationRunRow> {
+  const existing = await getRunById(runId);
+  if (!existing) {
+    throw new Error(`Run (${runId}) tidak ditemukan saat menambahkan log langkah.`);
+  }
+  const nextLogs = [...(existing.step_logs ?? []), entry];
+  return updateRun(runId, {
+    ...extraPatch,
+    current_step: entry.step,
+    step_logs: nextLogs,
+  });
+}
+
+export interface RunCostSummary {
+  totalRuns: number;
+  successRuns: number;
+  heldRuns: number;
+  failedRuns: number;
+  scheduledRuns: number;
+  avgCostIdr: number;
+  avgCostUsd: number;
+  avgDurationMs: number;
+}
+
+export async function getRunCostSummary(): Promise<RunCostSummary> {
+  const runs = await listRuns(200);
+  const completed = runs.filter((r) => r.status === "success");
+  const avg = (nums: number[]) =>
+    nums.length === 0 ? 0 : nums.reduce((a, b) => a + b, 0) / nums.length;
+
+  return {
+    totalRuns: runs.length,
+    successRuns: completed.length,
+    heldRuns: runs.filter((r) => r.status === "held").length,
+    failedRuns: runs.filter((r) => r.status === "failed").length,
+    scheduledRuns: runs.filter((r) => r.trigger_type === "scheduled").length,
+    avgCostIdr: Math.round(avg(completed.map((r) => Number(r.estimated_cost_idr || 0)))),
+    avgCostUsd: Number(
+      avg(completed.map((r) => Number(r.estimated_cost_usd || 0))).toFixed(6)
+    ),
+    avgDurationMs: Math.round(avg(completed.map((r) => Number(r.duration_ms || 0)))),
+  };
+}

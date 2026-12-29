@@ -1,0 +1,3 @@
+# Mini App Demo — cegah seluruh halaman masuk indeks mesin pencari
+User-agent: *
+Disallow: /
