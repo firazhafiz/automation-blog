@@ -18,7 +18,7 @@ export async function getLastSitemapSyncTime(): Promise<string | null> {
   const { data, error } = await supabase
     .from("existing_blog_posts")
     .select("synced_at")
-    .order("syncwed_at", { ascending: false })
+    .order("synced_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
