@@ -10,7 +10,6 @@ import {
   executeSinglePipelineStep,
   startPipelineRun,
 } from "@/lib/pipeline/orchestrator";
-import type { PipelineStepNumber } from "@/lib/pipeline/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -53,13 +52,11 @@ function isAuthorizedCronRequest(req: Request): boolean {
   return false;
 }
 
-async function dispatchStep(params: {
-  origin: string;
-  runId: string;
-  step: PipelineStepNumber;
-  skippedTopicIds?: string[];
-  dupAttempt?: number;
-}): Promise<void> {
+async function dispatchPhase(
+  origin: string,
+  runId: string,
+  phase: 2 | 3
+): Promise<void> {
   const secret = getInternalBearerSecret();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -68,18 +65,7 @@ async function dispatchStep(params: {
     headers.Authorization = `Bearer ${secret}`;
   }
 
-  const qs = new URLSearchParams({
-    runId: params.runId,
-    step: String(params.step),
-  });
-  if (params.dupAttempt) {
-    qs.set("dupAttempt", String(params.dupAttempt));
-  }
-  if (params.skippedTopicIds && params.skippedTopicIds.length > 0) {
-    qs.set("exclude", params.skippedTopicIds.join(","));
-  }
-
-  const nextUrl = `${params.origin}/api/cron/daily?${qs.toString()}`;
+  const nextUrl = `${origin}/api/cron/daily?runId=${encodeURIComponent(runId)}&phase=${phase}`;
   const res = await fetch(nextUrl, {
     method: "POST",
     headers,
@@ -89,19 +75,19 @@ async function dispatchStep(params: {
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(
-      `Gagal memicu estafet Langkah ${params.step} (${res.status}): ${body.slice(0, 200)}`
+      `Gagal memicu Fase ${phase} (${res.status}): ${body.slice(0, 200)}`
     );
   }
 }
 
 /**
- * Titik masuk utama Vercel Cron (`GET /api/cron/daily`):
- * - Menjalankan Stale-Run Auto-Recovery + Daily Idempotency Guard
- * - Membuat 1 run baru (`trigger_type: "scheduled"`)
- * - Menjalankan Langkah 1 lalu langsung mengoper ke estafet Langkah 2..6
- *   (tiap langkah mendapat jatah penuh 60 detik sendiri di Vercel Hobby).
+ * Arsitektur Estafet 3-Fase Seimbang (hanya 3 hop total — aman dari batas 5 hop
+ * Vercel Edge `508 INFINITE_LOOP_DETECTED` sekaligus aman dari batas timeout 60 detik):
+ * - Fase 1: Stale Recovery + Idempotency + Langkah 1 & 2 (~15s / 60s)
+ * - Fase 2: Langkah 3 (Riset HTTP 200) & Langkah 4 (Tulis Artikel) (~28-36s / 60s)
+ * - Fase 3: Langkah 5 (Audit & Auto-Revise) & Langkah 6 (Simpan 0.5s) (~20-30s / 60s)
  */
-async function startScheduledRelay(origin: string, force: boolean) {
+async function runPhase1(origin: string, force: boolean) {
   const recovered = await recoverStaleRunningRuns(5);
 
   if (!force) {
@@ -122,131 +108,157 @@ async function startScheduledRelay(origin: string, force: boolean) {
     triggerType: "scheduled",
   });
 
-  const s1 = await executeSinglePipelineStep({
-    runId: initialRun.id,
-    step: 1,
-  });
+  let latestRun = initialRun;
+  const skippedTopicIds: string[] = [];
 
-  if (!s1.ok || s1.shouldStop) {
-    return NextResponse.json(
-      {
-        ok: s1.ok,
-        step: 1,
-        status: s1.run.status,
-        runId: s1.run.id,
-        message: s1.message,
-        recoveredStaleRuns: recovered.recoveredCount,
-      },
-      { status: s1.ok ? 200 : 500 }
-    );
+  // Langkah 1 & 2 (auto-skip hingga 3× jika menemukan topik duplikat)
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const s1 = await executeSinglePipelineStep({
+      runId: latestRun.id,
+      step: 1,
+      excludeTopicIds: skippedTopicIds,
+    });
+    latestRun = s1.run;
+    if (!s1.ok || s1.shouldStop) {
+      return NextResponse.json(
+        {
+          ok: s1.ok,
+          phase: 1,
+          stoppedAtStep: 1,
+          status: latestRun.status,
+          runId: latestRun.id,
+          message: s1.message,
+          recoveredStaleRuns: recovered.recoveredCount,
+        },
+        { status: s1.ok ? 200 : 500 }
+      );
+    }
+
+    const s2 = await executeSinglePipelineStep({
+      runId: latestRun.id,
+      step: 2,
+    });
+    latestRun = s2.run;
+    if (!s2.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          phase: 1,
+          stoppedAtStep: 2,
+          status: latestRun.status,
+          runId: latestRun.id,
+          error: s2.error,
+        },
+        { status: 500 }
+      );
+    }
+
+    if (s2.status === "skipped" && attempt < 3) {
+      const skippedId = s1.result?.state.topic?.id;
+      if (skippedId) skippedTopicIds.push(skippedId);
+      latestRun = await updateRun(latestRun.id, {
+        status: "running",
+        finished_at: null,
+      });
+      continue;
+    }
+
+    if (s2.shouldStop) {
+      return NextResponse.json({
+        ok: true,
+        phase: 1,
+        stoppedAtStep: 2,
+        status: latestRun.status,
+        runId: latestRun.id,
+        message: s2.message,
+      });
+    }
+
+    break;
   }
 
-  // Oper ke Langkah 2 (mengembalikan 202 Accepted instan dalam ~50ms)
-  await dispatchStep({
-    origin,
-    runId: s1.run.id,
-    step: 2,
-    dupAttempt: 1,
-  });
+  // Oper ke Fase 2 (mengembalikan 202 Accepted instan dalam ~50ms)
+  await dispatchPhase(origin, latestRun.id, 2);
 
   return NextResponse.json({
     ok: true,
-    step: 1,
-    dispatchedNextStep: 2,
-    runId: s1.run.id,
-    status: "relay_started",
+    phase: 1,
+    dispatchedNextPhase: 2,
+    runId: latestRun.id,
+    status: "chained_to_phase_2",
     recoveredStaleRuns: recovered.recoveredCount,
   });
 }
 
 /**
- * Estafet 1 langkah per invocasi serverless (`POST /api/cron/daily?runId=...&step=1..6`).
- * Mengembalikan 202 Accepted instan lalu menjalankan langkah tunggal di dalam `after()`
- * dengan budget penuh 60 detik sehingga mustahil kena timeout Vercel Hobby.
+ * Fase 2 (jatah 60 detik baru via after()): Langkah 3 (Riset) + Langkah 4 (Tulis Artikel) -> oper ke Fase 3.
  */
-async function handleRelayStep(params: {
-  origin: string;
-  runId: string;
-  step: PipelineStepNumber;
-  dupAttempt: number;
-  excludeTopicIds: string[];
-}) {
-  const { origin, runId, step, dupAttempt, excludeTopicIds } = params;
+async function handlePhase2(origin: string, runId: string) {
   const existing = await getRunById(runId);
-
   if (!existing) {
     return NextResponse.json(
-      { ok: false, error: `Run (${runId}) tidak ditemukan untuk estafet Langkah ${step}.` },
+      { ok: false, error: `Run (${runId}) tidak ditemukan untuk Fase 2.` },
       { status: 404 }
     );
   }
 
   after(async () => {
     try {
-      const exec = await executeSinglePipelineStep({
-        runId,
-        step,
-        excludeTopicIds: step === 1 ? excludeTopicIds : undefined,
-      });
+      const s3 = await executeSinglePipelineStep({ runId, step: 3 });
+      if (!s3.ok || s3.shouldStop) return;
 
-      if (!exec.ok) return;
+      const s4 = await executeSinglePipelineStep({ runId, step: 4 });
+      if (!s4.ok || s4.shouldStop) return;
 
-      // Auto-skip duplikat di Langkah 2: coba topik berikutnya hingga 3×
-      if (step === 2 && exec.status === "skipped" && dupAttempt < 3) {
-        const skippedId = exec.result?.state.topic?.id;
-        const nextExcluded = skippedId
-          ? [...excludeTopicIds, skippedId]
-          : excludeTopicIds;
-
-        await updateRun(runId, {
-          status: "running",
-          finished_at: null,
-        });
-
-        await dispatchStep({
-          origin,
-          runId,
-          step: 1,
-          skippedTopicIds: nextExcluded,
-          dupAttempt: dupAttempt + 1,
-        });
-        return;
-      }
-
-      if (exec.shouldStop || !exec.nextStep) {
-        return;
-      }
-
-      await dispatchStep({
-        origin,
-        runId,
-        step: exec.nextStep,
-        skippedTopicIds: excludeTopicIds,
-        dupAttempt,
-      });
+      await dispatchPhase(origin, runId, 3);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       await updateRun(runId, {
         status: "failed",
-        error_message: `[Estafet Cron Langkah ${step}] ${msg}`,
+        error_message: `[Fase 2 Cron] ${msg}`,
         finished_at: new Date().toISOString(),
       }).catch(() => {});
     }
   });
 
   return NextResponse.json(
-    { ok: true, accepted: true, runId, step },
+    { ok: true, accepted: true, phase: 2, runId },
     { status: 202 }
   );
 }
 
-function parseStepParam(raw: string | null): PipelineStepNumber | null {
-  if (!raw) return null;
-  const n = Number(raw);
-  if (n >= 1 && n <= 6 && Number.isInteger(n)) {
-    return n as PipelineStepNumber;
+/**
+ * Fase 3 (jatah 60 detik baru via after()): Langkah 5 (Audit & Auto-Revise) + Langkah 6 (Simpan).
+ */
+async function handlePhase3(runId: string) {
+  const existing = await getRunById(runId);
+  if (!existing) {
+    return NextResponse.json(
+      { ok: false, error: `Run (${runId}) tidak ditemukan untuk Fase 3.` },
+      { status: 404 }
+    );
   }
-  return null;
+
+  after(async () => {
+    try {
+      const s5 = await executeSinglePipelineStep({ runId, step: 5 });
+      if (!s5.ok || s5.shouldStop) return;
+
+      await executeSinglePipelineStep({ runId, step: 6 });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      await updateRun(runId, {
+        status: "failed",
+        error_message: `[Fase 3 Cron] ${msg}`,
+        finished_at: new Date().toISOString(),
+      }).catch(() => {});
+    }
+  });
+
+  return NextResponse.json(
+    { ok: true, accepted: true, phase: 3, runId },
+    { status: 202 }
+  );
 }
 
 async function handleCronRequest(req: Request) {
@@ -260,28 +272,18 @@ async function handleCronRequest(req: Request) {
   try {
     const url = new URL(req.url);
     const origin = url.origin;
+    const phase = url.searchParams.get("phase");
     const runId = url.searchParams.get("runId");
-    const step = parseStepParam(url.searchParams.get("step"));
     const force = url.searchParams.get("force") === "true";
 
-    if (runId && step) {
-      const dupAttempt = Math.max(1, Number(url.searchParams.get("dupAttempt") ?? "1"));
-      const excludeRaw = url.searchParams.get("exclude") ?? "";
-      const excludeTopicIds = excludeRaw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      return await handleRelayStep({
-        origin,
-        runId,
-        step,
-        dupAttempt,
-        excludeTopicIds,
-      });
+    if (phase === "2" && runId) {
+      return await handlePhase2(origin, runId);
+    }
+    if (phase === "3" && runId) {
+      return await handlePhase3(runId);
     }
 
-    return await startScheduledRelay(origin, force);
+    return await runPhase1(origin, force);
   } catch (err) {
     return NextResponse.json(
       {
