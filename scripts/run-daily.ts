@@ -1,5 +1,6 @@
 import { config as loadEnv } from "dotenv";
 import { formatIdr, formatUsd } from "../src/lib/config/pricing";
+import { hasSuccessfulScheduledRunToday } from "../src/lib/db/runs";
 import { runFullPipeline } from "../src/lib/pipeline/orchestrator";
 import { syncSatuPersenSitemap } from "../src/lib/pipeline/sitemap-sync";
 
@@ -17,6 +18,18 @@ async function main() {
   console.log(`[run-daily] Satu Persen Blog Automation (trigger=${triggerType})`);
   console.log(`[run-daily] Waktu mulai: ${new Date().toISOString()}`);
   console.log("==============================================================");
+
+  // Daily Idempotency Guard: pastikan maksimal 1 artikel scheduled sukses per tanggal WIB
+  // sehingga jendela cron cadangan tidak pernah membuat artikel ganda di hari yang sama.
+  if (triggerType === "scheduled" && !process.argv.includes("--force")) {
+    const check = await hasSuccessfulScheduledRunToday();
+    if (check.exists) {
+      console.log(
+        `[run-daily] Idempotency guard: sudah ada 1 artikel terjadwal sukses pada ${check.dateWib} WIB (runId=${check.runId}). Slot cadangan dilewati bersih (0 token terpakai).`
+      );
+      return;
+    }
+  }
 
   // Refresh ringan cache sitemap (otomatis dilewati jika < 20 jam lalu)
   try {

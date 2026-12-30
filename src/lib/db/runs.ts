@@ -112,6 +112,63 @@ export async function appendStepLog(
   });
 }
 
+export async function hasSuccessfulScheduledRunToday(dateWib?: string): Promise<{
+  exists: boolean;
+  dateWib: string;
+  runId?: string;
+  articleId?: string | null;
+}> {
+  const targetDate =
+    dateWib ??
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("automation_runs")
+    .select("id, article_id, started_at, status")
+    .eq("trigger_type", "scheduled")
+    .eq("status", "success")
+    .order("started_at", { ascending: false })
+    .limit(15);
+
+  if (error) {
+    throw new Error(`Gagal mengecek idempotensi run terjadwal harian: ${error.message}`);
+  }
+
+  const rows = (data ?? []) as {
+    id: string;
+    article_id: string | null;
+    started_at: string;
+    status: string;
+  }[];
+
+  const match = rows.find((row) => {
+    const rowWibDate = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(row.started_at));
+    return rowWibDate === targetDate;
+  });
+
+  if (match) {
+    return {
+      exists: true,
+      dateWib: targetDate,
+      runId: match.id,
+      articleId: match.article_id,
+    };
+  }
+
+  return { exists: false, dateWib: targetDate };
+}
+
 export interface RunCostSummary {
   totalRuns: number;
   successRuns: number;

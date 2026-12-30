@@ -2,9 +2,15 @@ name: Daily Blog Automation (Satu Persen Demo)
 
 on:
   schedule:
-    # Berjalan otomatis setiap hari pukul 16:15 WIB (09:15 UTC).
-    # Menit :15 dipilih untuk menghindari antrean puncak GitHub Actions di menit :00.
-    - cron: "15 9 * * *"
+    # 3 jendela jadwal harian (WIB) dipadukan dengan Daily Idempotency Guard di run-daily.ts:
+    # - 10:15 WIB (03:15 UTC): jadwal utama pagi
+    # - 17:15 WIB (10:15 UTC): jendela cadangan sore (aktif jika jadwal pagi di-skip/gagal)
+    # - 20:15 WIB (13:15 UTC): jendela cadangan malam (jaring pengaman akhir)
+    # Jika 1 artikel terjadwal sudah sukses pada tanggal WIB hari ini, slot berikutnya
+    # otomatis dilewati bersih tanpa memakai token AI.
+    - cron: "15 3 * * *"
+    - cron: "15 10 * * *"
+    - cron: "15 13 * * *"
   workflow_dispatch:
     # Pemicu manual opsional dari tab Actions (tetap tercatat sebagai trigger_type='manual').
 
