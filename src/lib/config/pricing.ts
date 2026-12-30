@@ -17,19 +17,33 @@ export const DEFAULT_USD_TO_IDR_RATE = 16000;
  * dipakai agar proyeksi biaya skala produksi tetap transparan bagi tim Finance.
  */
 export const GEMINI_PRICING_TABLE: Record<string, ModelPricing> = {
+  "gemini-3.5-flash": {
+    model: "gemini-3.5-flash",
+    inputPerMillionUsd: 0.3,
+    outputPerMillionUsd: 2.5,
+    groundingPerThousandUsd: 35.0,
+    notes: "Default pipeline: generasi terbaru, akurat untuk Bahasa Indonesia dan biaya efisien.",
+  },
+  "gemini-3.5-flash-lite": {
+    model: "gemini-3.5-flash-lite",
+    inputPerMillionUsd: 0.1,
+    outputPerMillionUsd: 0.4,
+    groundingPerThousandUsd: 35.0,
+    notes: "Opsi ultra-hemat & cepat untuk klasifikasi/ekstraksi ringan.",
+  },
   "gemini-2.5-flash": {
     model: "gemini-2.5-flash",
     inputPerMillionUsd: 0.3,
     outputPerMillionUsd: 2.5,
     groundingPerThousandUsd: 35.0,
-    notes: "Default pipeline: seimbang antara kecepatan, akurasi riset, dan biaya rendah.",
+    notes: "Referensi generasi sebelumnya.",
   },
   "gemini-2.5-flash-lite": {
     model: "gemini-2.5-flash-lite",
     inputPerMillionUsd: 0.1,
     outputPerMillionUsd: 0.4,
     groundingPerThousandUsd: 35.0,
-    notes: "Opsi ultra-hemat untuk tugas klasifikasi/ekstraksi ringan.",
+    notes: "Opsi hemat generasi sebelumnya.",
   },
   "gemini-2.5-pro": {
     model: "gemini-2.5-pro",
@@ -38,27 +52,20 @@ export const GEMINI_PRICING_TABLE: Record<string, ModelPricing> = {
     groundingPerThousandUsd: 35.0,
     notes: "Opsi penalaran mendalam (biaya lebih tinggi).",
   },
-  "gemini-2.0-flash": {
-    model: "gemini-2.0-flash",
-    inputPerMillionUsd: 0.1,
-    outputPerMillionUsd: 0.4,
-    groundingPerThousandUsd: 35.0,
-    notes: "Generasi sebelumnya dengan tarif ekonomis.",
-  },
 };
 
-export function getModelPricing(model = "gemini-2.5-flash"): ModelPricing {
+export function getModelPricing(model = "gemini-3.5-flash-lite"): ModelPricing {
   const normalized = model.trim().toLowerCase();
   if (GEMINI_PRICING_TABLE[normalized]) {
     return GEMINI_PRICING_TABLE[normalized];
   }
-  // Fallback pencocokan prefiks untuk versi bertanggal (misal gemini-2.5-flash-preview-...)
+  // Fallback pencocokan prefiks untuk versi bertanggal (misal gemini-3.5-flash-lite-...)
   const matchedKey = Object.keys(GEMINI_PRICING_TABLE).find((key) =>
     normalized.startsWith(key)
   );
   return matchedKey
     ? GEMINI_PRICING_TABLE[matchedKey]
-    : GEMINI_PRICING_TABLE["gemini-2.5-flash"];
+    : GEMINI_PRICING_TABLE["gemini-3.5-flash-lite"];
 }
 
 export interface TokenUsageInput {
@@ -88,7 +95,7 @@ function roundUsd(value: number): number {
 
 export function calculateUsageCost(
   usage: TokenUsageInput,
-  model = "gemini-2.5-flash",
+  model = "gemini-3.5-flash-lite",
   usdToIdrRate = DEFAULT_USD_TO_IDR_RATE
 ): CostBreakdown {
   const pricing = getModelPricing(model);

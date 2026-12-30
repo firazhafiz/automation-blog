@@ -21,7 +21,7 @@ const geminiEnvSchema = z.object({
   geminiApiKey: z
     .string({ required_error: "GEMINI_API_KEY wajib diisi di environment." })
     .min(10, "GEMINI_API_KEY tidak valid atau terlalu pendek."),
-  geminiModel: z.string().min(1).default("gemini-2.5-flash"),
+  geminiModel: z.string().min(1).default("gemini-3.5-flash-lite"),
 });
 
 const demoGuardEnvSchema = z.object({
@@ -72,7 +72,7 @@ export function getGeminiEnv(): GeminiEnv {
   assertServerOnly();
   const parsed = geminiEnvSchema.safeParse({
     geminiApiKey: process.env.GEMINI_API_KEY,
-    geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   });
 
   if (!parsed.success) {
@@ -122,7 +122,7 @@ export function getEnvHealth() {
     hasDemoPassword: Boolean(
       process.env.DEMO_RUN_PASSWORD && process.env.DEMO_RUN_PASSWORD.length >= 4
     ),
-    geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     demoDailyRunLimit: Number(process.env.DEMO_DAILY_RUN_LIMIT || 5),
     usdToIdrRate: Number(process.env.USD_TO_IDR_RATE || 16000),
   };
