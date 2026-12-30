@@ -1,1 +1,123 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+
+  /* Palet ringkas & disiplin (mengikuti Snappy Studio + Snappy Reader) */
+  --color-ink: #111318;
+  --color-ink-muted: #525866;
+  --color-brand-yellow: #facc15;
+  --color-brand-yellow-hover: #eab308;
+  --color-brand-yellow-soft: #fef9c3;
+  --color-brand-yellow-highlight: #fef08a;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f8fa;
+  --color-border-subtle: #e6e8ee;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f7f8fa;
+  color: #111318;
+  overflow-x: hidden;
+}
+
+/* ============================================================================
+   Editorial Typography & Surface Utilities (Snappy Studio + Snappy Reader)
+   ============================================================================ */
+
+/* Tipografi baca nyaman untuk isi artikel blog */
+.editorial-prose {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: #1f2430;
+}
+
+.editorial-prose p + p {
+  margin-top: 1.15rem;
+}
+
+/* Dropcap serif editorial (Referensi 2 — Snappy Reader) */
+.editorial-dropcap::first-letter {
+  font-family: var(--font-serif);
+  float: left;
+  font-size: 3.4rem;
+  line-height: 0.84;
+  font-weight: 700;
+  padding-right: 0.6rem;
+  padding-top: 0.25rem;
+  color: #111318;
+}
+
+/* Highlight stabilo kuning lembut untuk kalimat kunci (Referensi 1 — Snappy Studio) */
+.yellow-marker {
+  background: linear-gradient(
+    180deg,
+    rgba(254, 240, 138, 0) 44%,
+    rgba(254, 240, 138, 0.95) 44%
+  );
+  padding: 0 0.2rem;
+  border-radius: 3px;
+}
+
+/* Callout Direct Answer bergaris kiri kuning (Referensi 1) */
+.snappy-quote-box {
+  background-color: #f6f7f9;
+  border-left: 4px solid #facc15;
+  border-radius: 0.625rem;
+}
+
+/* Callout Key Takeaways beraksen bar kuning kanan (Referensi 2) */
+.snappy-takeaway-card {
+  background-color: #f3f4f6;
+  border-right: 5px solid #facc15;
+  border-radius: 0.875rem;
+}
+
+/* Kartu putih bersih ala Snappy Studio & Related Articles */
+.snappy-card {
+  background-color: #ffffff;
+  border: 1px solid #e6e8ee;
+  border-radius: 1rem;
+}
+
+/* Kartu ringkasan kuning cerah di sidebar kiri bawah (Referensi 1) */
+.snappy-summary-yellow {
+  background: linear-gradient(145deg, #fde047 0%, #facc15 100%);
+  color: #111318;
+}
+
+/* Banner gelap dengan pola dot-grid halus untuk CTA layanan Satu Persen (Referensi 2) */
+.snappy-dark-banner {
+  background-color: #111318;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.1) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+/* Badge ringkas sesuai Referensi 1 (hanya netral + 2 aksen fungsional lembut) */
+.badge-neutral {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.badge-soft-green {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-soft-coral {
+  background-color: #fee2e2;
+  color: #991b1b;
+}

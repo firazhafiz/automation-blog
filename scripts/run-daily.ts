@@ -1,6 +1,9 @@
 import { config as loadEnv } from "dotenv";
 import { formatIdr, formatUsd } from "../src/lib/config/pricing";
-import { hasSuccessfulScheduledRunToday } from "../src/lib/db/runs";
+import {
+  hasSuccessfulScheduledRunToday,
+  recoverStaleRunningRuns,
+} from "../src/lib/db/runs";
 import { runFullPipeline } from "../src/lib/pipeline/orchestrator";
 import { syncSatuPersenSitemap } from "../src/lib/pipeline/sitemap-sync";
 
@@ -18,6 +21,14 @@ async function main() {
   console.log(`[run-daily] Satu Persen Blog Automation (trigger=${triggerType})`);
   console.log(`[run-daily] Waktu mulai: ${new Date().toISOString()}`);
   console.log("==============================================================");
+
+  // Pulihkan run yang mungkin macet/timeout sebelumnya agar antrean kembali bersih
+  const recovered = await recoverStaleRunningRuns(5);
+  if (recovered.recoveredCount > 0) {
+    console.log(
+      `[run-daily] Stale-run recovery: ${recovered.recoveredCount} run macet ditandai failed & topiknya dikembalikan ke antrean.`
+    );
+  }
 
   // Daily Idempotency Guard: pastikan maksimal 1 artikel scheduled sukses per tanggal WIB
   // sehingga jendela cron cadangan tidak pernah membuat artikel ganda di hari yang sama.

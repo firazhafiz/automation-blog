@@ -112,6 +112,59 @@ export async function appendStepLog(
   });
 }
 
+export async function recoverStaleRunningRuns(maxAgeMinutes = 5): Promise<{
+  recoveredCount: number;
+  recoveredRunIds: string[];
+}> {
+  const supabase = getSupabaseAdmin();
+  const cutoffIso = new Date(Date.now() - maxAgeMinutes * 60_000).toISOString();
+
+  const { data, error } = await supabase
+    .from("automation_runs")
+    .select("id, topic_id, current_step, updated_at")
+    .eq("status", "running")
+    .lt("updated_at", cutoffIso);
+
+  if (error) {
+    throw new Error(`Gagal memeriksa run yang macet (stale): ${error.message}`);
+  }
+
+  const staleRuns = (data ?? []) as {
+    id: string;
+    topic_id: string | null;
+    current_step: number;
+    updated_at: string;
+  }[];
+
+  const recoveredRunIds: string[] = [];
+  const nowIso = new Date().toISOString();
+
+  for (const run of staleRuns) {
+    const errMsg = `Timeout serverless: eksekusi berhenti di Langkah ${run.current_step} dan melebihi batas waktu (${maxAgeMinutes} menit). Topik dikembalikan ke antrean.`;
+
+    await updateRun(run.id, {
+      status: "failed",
+      error_message: errMsg,
+      finished_at: nowIso,
+    });
+
+    if (run.topic_id) {
+      await supabase
+        .from("topic_queue")
+        .update({ status: "queued" })
+        .eq("id", run.topic_id)
+        .eq("status", "processing");
+    }
+
+    recoveredRunIds.push(run.id);
+  }
+
+  return {
+    recoveredCount: recoveredRunIds.length,
+    recoveredRunIds,
+  };
+}
+
 export async function hasSuccessfulScheduledRunToday(dateWib?: string): Promise<{
   exists: boolean;
   dateWib: string;

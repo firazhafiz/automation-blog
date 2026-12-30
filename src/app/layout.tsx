@@ -1,10 +1,32 @@
 import type { Metadata } from "next";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { DemoBanner } from "@/components/layout/DemoBanner";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Satu Persen Blog Automation (Demo)",
+  title: {
+    default: "Satu Blog — Demo Automasi Blog Satu Persen",
+    template: "%s | Satu Blog (Demo)",
+  },
   description:
-    "Demo mini app automasi pembuatan artikel blog harian berbasis SEO, AEO, dan GEO untuk Satu Persen.",
+    "Mini app demo automasi pembuatan artikel blog harian berbasis SEO, AEO, dan GEO untuk Satu Persen. Tidak diterbitkan ke satupersen.net.",
   robots: {
     index: false,
     follow: false,
@@ -23,9 +45,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        {children}
+    <html
+      lang="id"
+      className={`${plusJakarta.variable} ${newsreader.variable}`}
+    >
+      <body className="flex min-h-screen flex-col bg-[#f7f8fa] font-sans text-[#111318] antialiased selection:bg-[#fef08a] selection:text-[#111318]">
+        <DemoBanner />
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

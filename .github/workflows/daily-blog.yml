@@ -2,15 +2,12 @@ name: Daily Blog Automation (Satu Persen Demo)
 
 on:
   schedule:
-    # 3 jendela jadwal harian (WIB) dipadukan dengan Daily Idempotency Guard di run-daily.ts:
-    # - 10:15 WIB (03:15 UTC): jadwal utama pagi
-    # - 17:15 WIB (10:15 UTC): jendela cadangan sore (aktif jika jadwal pagi di-skip/gagal)
-    # - 20:15 WIB (13:15 UTC): jendela cadangan malam (jaring pengaman akhir)
-    # Jika 1 artikel terjadwal sudah sukses pada tanggal WIB hari ini, slot berikutnya
-    # otomatis dilewati bersih tanpa memakai token AI.
-    - cron: "15 3 * * *"
-    - cron: "15 10 * * *"
-    - cron: "15 13 * * *"
+    # Jadwal cadangan GitHub Actions pagi hari (WIB) melengkapi Vercel Cron (09:00 WIB):
+    # - 09:15 WIB (02:15 UTC): cadangan pertama tepat setelah jendela pagi
+    # - 11:15 WIB (04:15 UTC): jaring pengaman siang jika jadwal pagi gagal/terlewat
+    # Dilindungi Daily Idempotency Guard di run-daily.ts (maksimal 1 artikel scheduled/hari WIB).
+    - cron: "15 2 * * *"
+    - cron: "15 4 * * *"
   workflow_dispatch:
     # Pemicu manual opsional dari tab Actions (tetap tercatat sebagai trigger_type='manual').
 
