@@ -15,6 +15,7 @@ export interface BuildJsonLdParams {
   publishedAtIso: string;
   updatedAtIso: string;
   wordCount: number;
+  heroImageUrl?: string;
 }
 
 /**
@@ -35,6 +36,7 @@ export function buildArticleJsonLd(
     publishedAtIso,
     updatedAtIso,
     wordCount,
+    heroImageUrl,
   } = params;
 
   const canonicalUrl = `${SATUPERSEN_SITE.blogUrl}/${draft.slug}`;
@@ -71,6 +73,15 @@ export function buildArticleJsonLd(
     publisher: {
       "@id": `${SATUPERSEN_SITE.url}/#organization`,
     },
+    ...(heroImageUrl
+      ? {
+          image: {
+            "@type": "ImageObject",
+            url: heroImageUrl,
+            caption: draft.heroImageCaption || draft.heroImageAlt,
+          },
+        }
+      : {}),
     citation: citedUrls.length > 0 ? citedUrls : references.map((r) => r.url),
   };
 

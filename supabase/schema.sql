@@ -120,6 +120,8 @@ CREATE TABLE IF NOT EXISTS public.articles (
   faq JSONB NOT NULL DEFAULT '[]'::jsonb,
   references_list JSONB NOT NULL DEFAULT '[]'::jsonb,
   internal_links JSONB NOT NULL DEFAULT '[]'::jsonb,
+  hero_image_url TEXT,
+  hero_image_credit TEXT,
   hero_image_alt TEXT NOT NULL,
   hero_image_caption TEXT,
   json_ld JSONB NOT NULL DEFAULT '{}'::jsonb,

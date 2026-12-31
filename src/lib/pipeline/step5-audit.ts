@@ -156,6 +156,7 @@ export async function auditAndAutoReviseDraft(params: {
       publishedAtIso: nowIso,
       updatedAtIso: nowIso,
       wordCount,
+      heroImageUrl: research.heroImage?.url,
     });
 
     const renderedHtml = renderArticleBodyHtml({
@@ -165,6 +166,8 @@ export async function auditAndAutoReviseDraft(params: {
       jsonLd,
       publishedAtIso: nowIso,
       updatedAtIso: nowIso,
+      heroImageUrl: research.heroImage?.url,
+      heroImageCredit: research.heroImage?.credit,
     });
 
     const det = runDeterministicValidators({

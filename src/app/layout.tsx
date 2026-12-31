@@ -22,7 +22,7 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   title: {
-    default: "Satu Blog — Demo Automasi Blog Satu Persen",
+    default: "Satu Blog | Demo Automasi Blog Satu Persen",
     template: "%s | Satu Blog (Demo)",
   },
   description:

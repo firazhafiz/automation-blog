@@ -18,6 +18,30 @@ import {
   type TokenUsageAccumulator,
 } from "./types";
 
+function cleanAiPunctuation(text: string): string {
+  return text
+    .replace(/\s*\u2014\s*/g, ", ")
+    .replace(/,\s*,/g, ",")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const OPENING_STYLE_DIRECTIVES = [
+  "Mulai paragraf pembuka dengan POTONGAN SITUASI KONKRET SEHARI-HARI di Indonesia (misalnya momen spesifik di meja kerja, menjelang rapat, atau malam hari) yang langsung terasa dekat dengan pembaca, TANPA kalimat tanya retoris seperti 'Pernahkah kamu...'.",
+  "Mulai paragraf pembuka dengan TEMUAN ATAU ANGKA NYATA dari salah satu sumber riset terverifikasi di bawah, lalu hubungkan secara halus ke situasi yang sering dialami pembaca.",
+  "Mulai paragraf pembuka dengan KONTRAS ANGGAPAN UMUM VS KENYATAAN (meluruskan kesalahpahaman populer seputar topik ini dengan nada tenang, jernih, dan tidak menggurui).",
+  "Mulai paragraf pembuka dengan PENGAMATAN POLA KECIL yang sering luput disadari di lingkungan kerja atau keseharian, lalu bawa pembaca melihat akar persoalannya secara bertahap.",
+] as const;
+
+function pickOpeningStyleDirective(topic: TopicQueueRow): string {
+  const seed = `${topic.title}:${topic.category}`;
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return OPENING_STYLE_DIRECTIVES[hash % OPENING_STYLE_DIRECTIVES.length];
+}
+
 function sanitizeSlug(raw: string, fallbackKeyword: string): string {
   const base = (raw || fallbackKeyword)
     .toLowerCase()
@@ -76,24 +100,34 @@ function sanitizeDraftPostGeneration(
     cleanKeywords.unshift(topic.primary_keyword.toLowerCase());
   }
 
-  const cleanTitle = draft.title.trim();
+  const cleanTitle = cleanAiPunctuation(draft.title);
 
   return {
     ...draft,
     title: cleanTitle,
     // Pastikan <title> SERP selalu sinkron 100% dengan H1 halaman
     metaTitle: cleanTitle,
-    metaDescription: draft.metaDescription.trim(),
+    metaDescription: cleanAiPunctuation(draft.metaDescription),
     slug: sanitizeSlug(draft.slug, topic.primary_keyword),
     primaryKeyword: topic.primary_keyword.trim(),
     keywords: [...new Set(cleanKeywords)].slice(0, 6),
-    directAnswer: draft.directAnswer.trim(),
-    keyTakeaways: draft.keyTakeaways.map((item) => item.trim()),
+    directAnswer: cleanAiPunctuation(draft.directAnswer),
+    keyTakeaways: draft.keyTakeaways.map((item) => cleanAiPunctuation(item)),
+    sections: draft.sections.map((sec) => ({
+      ...sec,
+      heading: cleanAiPunctuation(sec.heading),
+      paragraphs: sec.paragraphs.map((p) => cleanAiPunctuation(p)),
+      bullets: sec.bullets?.map((b) => cleanAiPunctuation(b)),
+    })),
+    faq: draft.faq.map((item) => ({
+      question: cleanAiPunctuation(item.question),
+      answer: cleanAiPunctuation(item.answer),
+    })),
     internalLinks: validInternalLinks.slice(0, 4),
     citedReferenceUrls: [...new Set(validCitedUrls)],
-    heroImageAlt: draft.heroImageAlt.trim(),
-    heroImageCaption: draft.heroImageCaption.trim(),
-    uniqueAngleSummary: draft.uniqueAngleSummary.trim(),
+    heroImageAlt: cleanAiPunctuation(draft.heroImageAlt),
+    heroImageCaption: cleanAiPunctuation(draft.heroImageCaption),
+    uniqueAngleSummary: cleanAiPunctuation(draft.uniqueAngleSummary),
   };
 }
 
@@ -158,10 +192,25 @@ Ringkasan draf sebelumnya yang perlu diperbaiki:
 ======================================================================`
       : "";
 
+  const openingDirective = pickOpeningStyleDirective(topic);
+
   const systemInstruction = `Kamu adalah Senior Editorial Writer & Spesialis SEO/AEO/GEO untuk blog Satu Persen (Indonesian Life School).
-Tulisanmu harus terasa ditulis oleh manusia yang hangat, cerdas, praktis, dan berbasis bukti — BUKAN tulisan AI generik.
-HINDARI frasa klise AI seperti "Di era modern/digital saat ini", "Penting untuk diingat bahwa", "Dalam dunia yang serba cepat", atau "Kesimpulannya".
+Tulisanmu harus terasa ditulis oleh jurnalis/editor manusia di Indonesia yang hangat, jernih, praktis, dan berbasis bukti, BUKAN tulisan AI yang seragam atau penuh template.
 Gaya bahasa kategori ${catMeta.label}: ${catMeta.toneGuidance}
+
+ATURAN WAJIB ANTI-KLISE & SUARA MANUSIAWI (BERLAKU DI SELURUH BAGIAN ARTIKEL):
+1. DILARANG memakai pembuka atau frasa klise AI seperti: "Pernahkah kamu...", "Bayangkan jika...", "Di era modern/digital saat ini...", "Dalam kehidupan sehari-hari...", "Dalam dunia kerja yang serba cepat...", "Penting untuk diingat bahwa...", "Perlu diketahui bahwa...", "Tidak dapat dipungkiri bahwa...", "Oleh karena itu, sangat penting...", "Hal ini menunjukkan bahwa...", "Sebagai kesimpulan...", "Kesimpulannya...", "Pada akhirnya...", atau "Secara keseluruhan...".
+2. DILARANG memakai tanda em dash (\u2014). Gunakan koma, titik, atau tanda kurung secara wajar.
+3. GAYA PEMBUKA KHUSUS ARTIKEL INI: ${openingDirective}
+4. VARIASI RITME & STRUKTUR:
+   - Campurkan kalimat pendek yang langsung mengena dengan kalimat penjelas yang mengalir agar ritme baca alami (jangan semua paragraf sama panjangnya).
+   - Gunakan contoh situasi nyata yang dekat dengan keseharian di Indonesia (pekerja kantoran, mahasiswa, atau tim HR lokal), bukan terjemahan kaku.
+   - Jangan memaksakan daftar bullet di setiap bagian: gunakan "bullets" HANYA di 1 sampai 2 bagian yang memang paling cocok berupa daftar langkah/indikator, sisanya tulis dalam paragraf mengalir.
+   - Pada "keyTakeaways" dan "bullets", hindari pola kaku yang selalu memakai format "Label Tebal: penjelasan panjang" di setiap poin.
+   - Penutup bagian terakhir harus membumi dan reflektif (ajak pembaca mulai dari 1 langkah kecil yang realistis), bukan merangkum ulang secara robotik.
+5. FAQ ALAMI (TIDAK TERASA TEMPLATE AI):
+   - Tulis pertanyaan FAQ seperti pertanyaan konkret yang sungguh-sungguh dicari orang Indonesia di Google (soal durasi, perbedaan konsep, kendala umum, atau langkah awal yang realistis), jangan mengulang subjudul H2.
+   - Variasikan cara membuka setiap jawaban FAQ (langsung ke inti, perbandingan singkat, atau contoh konkret). Jangan memulai semua jawaban dengan pola seragam seperti "Ya, ..." atau mengulang kalimat pertanyaannya.
 ${mentalHealthRules}`;
 
   const prompt = `Tulis satu artikel blog siap terbit dalam Bahasa Indonesia yang terstruktur rapi (JSON) untuk topik berikut:
@@ -235,7 +284,7 @@ Kembalikan HANYA 1 objek JSON valid dengan struktur persis:
     systemInstruction,
     prompt,
     schema: articleDraftSchema,
-    temperature: revisionFeedback ? 0.3 : 0.45,
+    temperature: revisionFeedback ? 0.3 : 0.55,
     maxOutputTokens: 8192,
   });
 

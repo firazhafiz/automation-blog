@@ -3,7 +3,9 @@ import {
   generateJsonWithGemini,
   researchWithGoogleSearch,
 } from "@/lib/ai/gemini";
+import { listUsedHeroImageUrls } from "@/lib/db/articles";
 import type { TopicQueueRow, VerifiedReference } from "@/lib/db/types";
+import { findVerifiedCoverImage } from "./image-finder";
 import {
   mergeTokenUsage,
   type PipelineState,
@@ -20,6 +22,7 @@ const HTTP_USER_AGENT =
 const queryPlanSchema = z.object({
   academicQueriesEn: z.array(z.string().min(3)).min(2).max(3),
   broaderFallbackQueryEn: z.string().min(3),
+  imageSearchQueryEn: z.string().min(3).max(80).default("calm desk notebook morning light"),
 });
 
 const relevanceSynthesisSchema = z.object({
@@ -119,7 +122,7 @@ async function searchPubMed(query: string): Promise<RawSourceCandidate[]> {
     const searchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=5&sort=relevance&term=${encodeURIComponent(query)}`;
     const searchRes = await fetch(searchUrl, {
       headers: { "User-Agent": HTTP_USER_AGENT },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(6_000),
     });
     if (!searchRes.ok) return [];
     const searchJson = (await searchRes.json()) as {
@@ -131,7 +134,7 @@ async function searchPubMed(query: string): Promise<RawSourceCandidate[]> {
     const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(",")}`;
     const summaryRes = await fetch(summaryUrl, {
       headers: { "User-Agent": HTTP_USER_AGENT },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(6_000),
     });
     if (!summaryRes.ok) return [];
     const summaryJson = (await summaryRes.json()) as {
@@ -154,7 +157,7 @@ async function searchPubMed(query: string): Promise<RawSourceCandidate[]> {
       const fetchUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=${ids.join(",")}`;
       const fetchRes = await fetch(fetchUrl, {
         headers: { "User-Agent": HTTP_USER_AGENT },
-        signal: AbortSignal.timeout(12_000),
+        signal: AbortSignal.timeout(6_000),
       });
       if (fetchRes.ok) {
         const xml = await fetchRes.text();
@@ -221,7 +224,7 @@ async function searchOpenAlex(query: string): Promise<RawSourceCandidate[]> {
       `&filter=has_abstract:true,publication_year:>2012&sort=relevance_score:desc&per-page=6`;
     const res = await fetch(url, {
       headers: { "User-Agent": HTTP_USER_AGENT },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(6_000),
     });
     if (!res.ok) return [];
     const data = (await res.json()) as { results?: OpenAlexWork[] };
@@ -265,7 +268,7 @@ async function searchCrossRef(query: string): Promise<RawSourceCandidate[]> {
     const url = `https://api.crossref.org/works?query=${encodeURIComponent(query)}&rows=5&select=DOI,title,container-title,published,abstract,author,URL`;
     const res = await fetch(url, {
       headers: { "User-Agent": HTTP_USER_AGENT },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(6_000),
     });
     if (!res.ok) return [];
     const json = (await res.json()) as {
@@ -324,7 +327,7 @@ async function verifyCandidateUrl(candidate: RawSourceCandidate): Promise<{
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       },
-      signal: AbortSignal.timeout(9_000),
+      signal: AbortSignal.timeout(5_000),
     });
 
     const finalUrl = res.url || candidate.url;
@@ -405,9 +408,9 @@ async function verifyCandidatesList(
   const rejected: RejectedSource[] = [];
   const seenFinalUrls = new Set<string>();
 
-  // Verifikasi secara paralel dalam batch kecil (4 sekaligus) agar cepat & sopan
-  for (let i = 0; i < uniqueCandidates.length && verified.length < targetCount; i += 4) {
-    const batch = uniqueCandidates.slice(i, i + 4);
+  // Verifikasi secara paralel dalam batch 6 sekaligus agar selesai cepat (< 6 detik)
+  for (let i = 0; i < uniqueCandidates.length && verified.length < targetCount; i += 6) {
+    const batch = uniqueCandidates.slice(i, i + 6);
     const results = await Promise.all(batch.map((c) => verifyCandidateUrl(c)));
 
     for (const r of results) {
@@ -458,7 +461,8 @@ export async function researchVerifiedSources(
 Kembalikan JSON:
 {
   "academicQueriesEn": ["kueri ilmiah spesifik 1", "kueri ilmiah spesifik 2"],
-  "broaderFallbackQueryEn": "kueri ilmiah cadangan yang relevan dengan audiens dewasa/pekerja"
+  "broaderFallbackQueryEn": "kueri ilmiah cadangan yang relevan dengan audiens dewasa/pekerja",
+  "imageSearchQueryEn": "2-3 kata visual bahasa Inggris yang sederhana untuk foto sampul editorial sesuai topik (misal: calm journaling desk, office focus laptop, team workshop meeting)"
 }`,
     schema: queryPlanSchema,
   });
@@ -491,16 +495,23 @@ Kembalikan JSON:
     }
   }
 
-  // 2B. Riset paralel pada API ilmiah resmi (PubMed/NIH + OpenAlex)
+  // 2B. Riset paralel pada API ilmiah resmi (PubMed/NIH + OpenAlex) sekaligus cari foto sampul unik bebas hak cipta
   const primaryQuery = planRes.data.academicQueriesEn[0];
   const secondaryQuery = planRes.data.academicQueriesEn[1] ?? primaryQuery;
 
-  const [pm1, oa1, oa2] = await Promise.all([
+  const usedImageUrls = await listUsedHeroImageUrls().catch(() => []);
+
+  const [pm1, oa1, oa2, heroImage] = await Promise.all([
     topic.category === "perusahaan"
       ? Promise.resolve<RawSourceCandidate[]>([])
       : searchPubMed(primaryQuery),
     searchOpenAlex(primaryQuery),
     searchOpenAlex(secondaryQuery),
+    findVerifiedCoverImage({
+      visualQueryEn: planRes.data.imageSearchQueryEn,
+      category: topic.category,
+      excludeUrls: usedImageUrls,
+    }),
   ]);
 
   // Prioritaskan PubMed untuk kesehatan mental (selalu HTTP 200 & bebas paywall)
@@ -583,6 +594,7 @@ Kembalikan JSON:
       researchNotes: synthRes.data.researchNotes.trim(),
       rejectedSources: rejected.slice(0, 10),
       queriesUsed,
+      heroImage,
     },
     usage,
   };
@@ -606,7 +618,7 @@ export async function runStep3Research(
     step: 3,
     name: "Riset & Verifikasi Sumber Nyata",
     status: "success",
-    message: `Berhasil memverifikasi ${bundle.sources.length} sumber kredibel aktif (HTTP 200) untuk mendukung klaim artikel (${bundle.rejectedSources.length} tautan tidak valid/dibatasi disaring otomatis).`,
+    message: `Berhasil memverifikasi ${bundle.sources.length} sumber rujukan aktif dan 1 foto sampul bebas hak cipta (${bundle.rejectedSources.length} tautan tidak valid disaring otomatis).`,
     durationMs: Date.now() - stepStart,
     shouldStop: false,
     state: {
@@ -619,6 +631,8 @@ export async function runStep3Research(
       rejectedCount: bundle.rejectedSources.length,
       verifiedUrls: bundle.sources.map((s) => s.url),
       queriesUsed: bundle.queriesUsed,
+      heroImageProvider: bundle.heroImage?.provider ?? "fallback",
+      heroImageUrl: bundle.heroImage?.url ?? null,
     },
   };
 }

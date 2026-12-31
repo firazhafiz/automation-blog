@@ -219,7 +219,7 @@ export const SATUPERSEN_EDITORIAL = {
   /**
    * Teks wajib sesuai spesifikasi tugas: jangan mengarang nama psikolog.
    */
-  mandatoryReviewerPlaceholder: "[menunggu peninjau dari Satu Persen]",
+  mandatoryReviewerPlaceholder: "[Menunggu peninjau dari Satu Persen]",
   /**
    * Teks disclaimer krisis aktual dari blog Satu Persen (Audit Langkah 1).
    */

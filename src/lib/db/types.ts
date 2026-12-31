@@ -136,6 +136,8 @@ export interface ArticleRow {
   faq: FaqItem[];
   references_list: VerifiedReference[];
   internal_links: InternalLinkItem[];
+  hero_image_url?: string | null;
+  hero_image_credit?: string | null;
   hero_image_alt: string;
   hero_image_caption: string | null;
   json_ld: Record<string, unknown>;

@@ -21,6 +21,8 @@ export interface BuildMarkdownParams {
   seoScore?: number;
   aeoScore?: number;
   geoScore?: number;
+  heroImageUrl?: string;
+  heroImageCredit?: string;
 }
 
 /**
@@ -40,7 +42,14 @@ export function buildExportableMarkdown(params: BuildMarkdownParams): string {
     seoScore,
     aeoScore,
     geoScore,
+    heroImageUrl,
+    heroImageCredit,
   } = params;
+
+  const resolvedImgSrc = heroImageUrl || "https://satupersen.net/logo.png";
+  const resolvedCaption = heroImageCredit
+    ? `${draft.heroImageCaption} (${heroImageCredit})`
+    : draft.heroImageCaption;
 
   const catMeta = CATEGORY_META[category];
   const citedRefs = references.filter((r) =>
@@ -66,6 +75,8 @@ export function buildExportableMarkdown(params: BuildMarkdownParams): string {
     `published_at: ${yamlQuote(publishedAtIso)}`,
     `updated_at: ${yamlQuote(updatedAtIso)}`,
     `hero_image_alt: ${yamlQuote(draft.heroImageAlt)}`,
+    ...(heroImageUrl ? [`hero_image_url: ${yamlQuote(heroImageUrl)}`] : []),
+    ...(heroImageCredit ? [`hero_image_credit: ${yamlQuote(heroImageCredit)}`] : []),
     `has_crisis_disclaimer: ${catMeta.requiresCrisisDisclaimer}`,
     ...(seoScore !== undefined ? [`seo_score: ${seoScore}`] : []),
     ...(aeoScore !== undefined ? [`aeo_score: ${aeoScore}`] : []),
@@ -110,7 +121,7 @@ export function buildExportableMarkdown(params: BuildMarkdownParams): string {
   return [
     frontmatterLines.join("\n"),
     `# ${draft.title}`,
-    `![${draft.heroImageAlt}](https://satupersen.net/logo.png)\n*${draft.heroImageCaption}*`,
+    `![${draft.heroImageAlt}](${resolvedImgSrc})\n*${resolvedCaption}*`,
     `> **Jawaban Singkat**\n>\n> ${draft.directAnswer}`,
     `## Poin Penting (Key Takeaways)\n\n${draft.keyTakeaways.map((k) => `- ${k}`).join("\n")}`,
     sectionsMd,

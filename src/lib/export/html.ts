@@ -59,15 +59,29 @@ export interface RenderHtmlParams {
   publishedAtIso: string;
   updatedAtIso: string;
   status?: string;
+  heroImageUrl?: string;
+  heroImageCredit?: string;
 }
 
 /**
  * Menghasilkan potongan HTML artikel terstruktur (<article>...) yang bersih.
  */
 export function renderArticleBodyHtml(params: RenderHtmlParams): string {
-  const { draft, category, references, publishedAtIso, updatedAtIso } = params;
+  const {
+    draft,
+    category,
+    references,
+    publishedAtIso,
+    updatedAtIso,
+    heroImageUrl,
+    heroImageCredit,
+  } = params;
   const catMeta = CATEGORY_META[category];
   const needsCrisis = catMeta.requiresCrisisDisclaimer;
+  const resolvedImgSrc = heroImageUrl || "https://satupersen.net/logo.png";
+  const resolvedCaption = heroImageCredit
+    ? `${draft.heroImageCaption} (${heroImageCredit})`
+    : draft.heroImageCaption;
 
   const citedRefs = references.filter((r) =>
     draft.citedReferenceUrls.includes(r.url)
@@ -127,8 +141,8 @@ export function renderArticleBodyHtml(params: RenderHtmlParams): string {
         Diperbarui: <time datetime="${escapeHtml(updatedAtIso)}">${escapeHtml(formatIndonesianDate(updatedAtIso))}</time>
       </p>
       <figure class="sp-hero">
-        <img src="https://satupersen.net/logo.png" alt="${escapeHtml(draft.heroImageAlt)}" />
-        <figcaption>${escapeHtml(draft.heroImageCaption)}</figcaption>
+        <img src="${escapeHtml(resolvedImgSrc)}" alt="${escapeHtml(draft.heroImageAlt)}" />
+        <figcaption>${escapeHtml(resolvedCaption)}</figcaption>
       </figure>
     </header>
 
@@ -188,9 +202,9 @@ ${safeJsonLd}
     h3 { font-size: 1.1rem; margin-top: 20px; color: #1e293b; }
     .sp-category { font-size: 0.85rem; font-weight: 600; color: #0369a1; text-transform: uppercase; letter-spacing: 0.04em; }
     .sp-meta { font-size: 0.875rem; color: #475569; }
-    .sp-hero { margin: 20px 0; padding: 16px; background: #f1f5f9; border-radius: 12px; text-align: center; }
-    .sp-hero img { max-height: 80px; width: auto; }
-    .sp-hero figcaption { font-size: 0.85rem; color: #475569; margin-top: 8px; }
+    .sp-hero { margin: 20px 0; padding: 0; background: #f1f5f9; overflow: hidden; }
+    .sp-hero img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
+    .sp-hero figcaption { font-size: 0.85rem; color: #475569; padding: 10px 14px; text-align: left; }
     .sp-direct-answer { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 16px 20px; border-radius: 8px; margin: 20px 0; }
     .sp-takeaways { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px 20px; border-radius: 10px; margin: 20px 0; }
     .sp-cta { background: #ecfeff; border: 1px solid #a5f3fc; padding: 16px 20px; border-radius: 10px; margin: 24px 0; }

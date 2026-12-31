@@ -360,7 +360,7 @@ export function runDeterministicValidators(
     {
       id: "geo_reviewer_placeholder",
       area: "GEO",
-      label: "Kolom peninjau sesuai aturan ([menunggu peninjau dari Satu Persen])",
+      label: "Kolom peninjau sesuai aturan ([Menunggu peninjau dari Satu Persen])",
       passed: reviewerOk,
       mandatory: true,
       detail: reviewerOk

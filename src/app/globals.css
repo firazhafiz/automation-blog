@@ -4,7 +4,7 @@
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
 
-  /* Palet ringkas & disiplin (mengikuti Snappy Studio + Snappy Reader) */
+  /* Palet ringkas & disiplin Satu Blog */
   --color-ink: #111318;
   --color-ink-muted: #525866;
   --color-brand-yellow: #facc15;
@@ -13,7 +13,7 @@
   --color-brand-yellow-highlight: #fef08a;
   --color-surface: #ffffff;
   --color-surface-muted: #f7f8fa;
-  --color-border-subtle: #e6e8ee;
+  --color-border-subtle: #e2e5ec;
 }
 
 :root {
@@ -28,14 +28,17 @@ body {
   font-family: var(--font-sans);
   background-color: #f7f8fa;
   color: #111318;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ============================================================================
-   Editorial Typography & Surface Utilities (Snappy Studio + Snappy Reader)
+   Sistem Geometri Kontras Satu Blog:
+   - Card, Section, Callout, & Banner -> Kotak utuh tajam (rounded-none)
+   - Kontrol ber-background (CTA utama, badge, ikon) -> rounded-full
+   - Aksi sekunder / navigasi -> Teks polos tanpa background (ghost)
    ============================================================================ */
 
-/* Tipografi baca nyaman untuk isi artikel blog */
+/* Tipografi baca editorial */
 .editorial-prose {
   font-size: 1.0625rem;
   line-height: 1.85;
@@ -58,7 +61,7 @@ body {
   color: #111318;
 }
 
-/* Highlight stabilo kuning lembut untuk kalimat kunci (Referensi 1 — Snappy Studio) */
+/* Highlight stabilo kuning lembut untuk kalimat kunci (Referensi 1) */
 .yellow-marker {
   background: linear-gradient(
     180deg,
@@ -66,58 +69,114 @@ body {
     rgba(254, 240, 138, 0.95) 44%
   );
   padding: 0 0.2rem;
-  border-radius: 3px;
 }
 
-/* Callout Direct Answer bergaris kiri kuning (Referensi 1) */
-.snappy-quote-box {
-  background-color: #f6f7f9;
-  border-left: 4px solid #facc15;
-  border-radius: 0.625rem;
-}
+@layer components {
+  /* Card utama: kotak utuh tajam tanpa rounded */
+  .snappy-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e5ec;
+    border-radius: 0;
+  }
 
-/* Callout Key Takeaways beraksen bar kuning kanan (Referensi 2) */
-.snappy-takeaway-card {
-  background-color: #f3f4f6;
-  border-right: 5px solid #facc15;
-  border-radius: 0.875rem;
-}
+  /* Callout Direct Answer: kotak tajam dengan garis kiri kuning 4px */
+  .snappy-quote-box {
+    background-color: #f5f6f8;
+    border-left: 4px solid #facc15;
+    border-radius: 0;
+  }
 
-/* Kartu putih bersih ala Snappy Studio & Related Articles */
-.snappy-card {
-  background-color: #ffffff;
-  border: 1px solid #e6e8ee;
-  border-radius: 1rem;
-}
+  /* Callout Key Takeaways: kotak tajam dengan bar aksen kuning kanan */
+  .snappy-takeaway-card {
+    background-color: #f3f4f6;
+    border-right: 5px solid #facc15;
+    border-radius: 0;
+  }
 
-/* Kartu ringkasan kuning cerah di sidebar kiri bawah (Referensi 1) */
-.snappy-summary-yellow {
-  background: linear-gradient(145deg, #fde047 0%, #facc15 100%);
-  color: #111318;
-}
+  /* Kartu ringkasan kuning cerah: kotak utuh tajam */
+  .snappy-summary-yellow {
+    background: linear-gradient(145deg, #fde047 0%, #facc15 100%);
+    color: #111318;
+    border: 1px solid #eab308;
+    border-radius: 0;
+  }
 
-/* Banner gelap dengan pola dot-grid halus untuk CTA layanan Satu Persen (Referensi 2) */
-.snappy-dark-banner {
-  background-color: #111318;
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.1) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
-}
+  /* Banner gelap dot-grid untuk CTA layanan Satu Persen: kotak utuh tajam */
+  .snappy-dark-banner {
+    background-color: #111318;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.1) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
+    border-radius: 0;
+  }
 
-/* Badge ringkas sesuai Referensi 1 (hanya netral + 2 aksen fungsional lembut) */
-.badge-neutral {
-  background-color: #f3f4f6;
-  color: #374151;
-}
+  /* Tombol CTA ber-background: wajib rounded-full */
+  .btn-pill-yellow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: #facc15;
+    color: #111318;
+    font-weight: 700;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
 
-.badge-soft-green {
-  background-color: #dcfce7;
-  color: #166534;
-}
+  .btn-pill-yellow:hover {
+    background-color: #eab308;
+  }
 
-.badge-soft-coral {
-  background-color: #fee2e2;
-  color: #991b1b;
+  .btn-pill-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: #111318;
+    color: #ffffff;
+    font-weight: 600;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+
+  .btn-pill-dark:hover {
+    background-color: #272b36;
+  }
+
+  /* Tombol sekunder tanpa background (ghost / text-only) */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background-color: transparent;
+    color: #111318;
+    font-weight: 600;
+    transition: color 150ms ease, opacity 150ms ease;
+  }
+
+  .btn-ghost:hover {
+    opacity: 0.7;
+  }
+
+  /* Badge ringkas ber-background: wajib rounded-full */
+  .badge-neutral {
+    border-radius: 9999px;
+    background-color: #f3f4f6;
+    color: #374151;
+  }
+
+  .badge-soft-green {
+    border-radius: 9999px;
+    background-color: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-soft-coral {
+    border-radius: 9999px;
+    background-color: #fee2e2;
+    color: #991b1b;
+  }
 }

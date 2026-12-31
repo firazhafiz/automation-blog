@@ -58,6 +58,9 @@ export async function runStep6Save(
   );
   const finalRefs = citedRefs.length >= 2 ? citedRefs : research.sources;
 
+  const heroImageUrl = research.heroImage?.url ?? null;
+  const heroImageCredit = research.heroImage?.credit ?? null;
+
   const jsonLd = buildArticleJsonLd({
     draft: finalDraft,
     category: topic.category,
@@ -65,6 +68,7 @@ export async function runStep6Save(
     publishedAtIso: nowIso,
     updatedAtIso: nowIso,
     wordCount,
+    heroImageUrl: heroImageUrl ?? undefined,
   });
 
   const articleStatus = audit.overallPassed ? "siap_ditinjau" : "ditahan";
@@ -77,6 +81,8 @@ export async function runStep6Save(
     publishedAtIso: nowIso,
     updatedAtIso: nowIso,
     status: articleStatus,
+    heroImageUrl: heroImageUrl ?? undefined,
+    heroImageCredit: heroImageCredit ?? undefined,
   });
 
   const contentMarkdown = buildExportableMarkdown({
@@ -90,6 +96,8 @@ export async function runStep6Save(
     seoScore: audit.seo.score,
     aeoScore: audit.aeo.score,
     geoScore: audit.geo.score,
+    heroImageUrl: heroImageUrl ?? undefined,
+    heroImageCredit: heroImageCredit ?? undefined,
   });
 
   const savedArticle = await insertArticle({
@@ -111,6 +119,8 @@ export async function runStep6Save(
     faq: finalDraft.faq,
     references_list: finalRefs,
     internal_links: finalDraft.internalLinks,
+    hero_image_url: heroImageUrl,
+    hero_image_credit: heroImageCredit,
     hero_image_alt: finalDraft.heroImageAlt,
     hero_image_caption: finalDraft.heroImageCaption,
     json_ld: jsonLd,

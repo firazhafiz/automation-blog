@@ -87,6 +87,58 @@ export async function listInternalArticleSummaries(): Promise<
   >[];
 }
 
+/**
+ * Mengambil seluruh URL foto sampul yang sudah pernah dipakai artikel lain
+ * agar sistem tidak pernah memilih gambar duplikat.
+ */
+export async function listUsedHeroImageUrls(): Promise<string[]> {
+  const supabase = getSupabaseAdmin();
+  const urls = new Set<string>();
+
+  const extractFromJsonLd = (jsonLd: unknown) => {
+    if (!jsonLd || typeof jsonLd !== "object") return;
+    const graph = (jsonLd as Record<string, unknown>)["@graph"];
+    if (!Array.isArray(graph)) return;
+    for (const node of graph) {
+      if (!node || typeof node !== "object") continue;
+      if ((node as Record<string, unknown>)["@type"] !== "BlogPosting") continue;
+      const img = (node as Record<string, unknown>).image;
+      if (typeof img === "string" && img.startsWith("https://")) {
+        urls.add(img.trim());
+      } else if (
+        img &&
+        typeof img === "object" &&
+        typeof (img as Record<string, unknown>).url === "string"
+      ) {
+        const u = ((img as Record<string, unknown>).url as string).trim();
+        if (u.startsWith("https://")) urls.add(u);
+      }
+    }
+  };
+
+  const { data, error } = await supabase
+    .from("articles")
+    .select("hero_image_url, json_ld");
+
+  if (error && /hero_image_url/i.test(error.message)) {
+    const fallback = await supabase.from("articles").select("json_ld");
+    for (const row of fallback.data ?? []) {
+      extractFromJsonLd((row as { json_ld?: unknown }).json_ld);
+    }
+    return [...urls];
+  }
+
+  for (const row of data ?? []) {
+    const r = row as { hero_image_url?: string | null; json_ld?: unknown };
+    if (r.hero_image_url?.trim().startsWith("https://")) {
+      urls.add(r.hero_image_url.trim());
+    }
+    extractFromJsonLd(r.json_ld);
+  }
+
+  return [...urls];
+}
+
 export async function insertArticle(input: InsertArticleInput): Promise<ArticleRow> {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
@@ -96,6 +148,25 @@ export async function insertArticle(input: InsertArticleInput): Promise<ArticleR
     .single();
 
   if (error) {
+    // Fallback aman bila kolom hero_image_url/hero_image_credit belum ditambahkan di Supabase
+    if (
+      /hero_image_url|hero_image_credit/i.test(error.message) &&
+      ("hero_image_url" in input || "hero_image_credit" in input)
+    ) {
+      const legacyInput = { ...input };
+      delete legacyInput.hero_image_url;
+      delete legacyInput.hero_image_credit;
+
+      const retry = await supabase
+        .from("articles")
+        .insert(legacyInput)
+        .select("*")
+        .single();
+
+      if (!retry.error && retry.data) {
+        return retry.data as ArticleRow;
+      }
+    }
     throw new Error(`Gagal menyimpan artikel ke database: ${error.message}`);
   }
   return data as ArticleRow;

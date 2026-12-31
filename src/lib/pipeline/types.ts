@@ -9,6 +9,7 @@ import type {
   TriggerType,
   VerifiedReference,
 } from "@/lib/db/types";
+import type { VerifiedHeroImage } from "./image-finder";
 
 export const PIPELINE_STEPS = [
   { step: 1, key: "topic_safety", name: "Pilih Topik & Safety Gate" },
@@ -62,6 +63,7 @@ export interface ResearchBundle {
   researchNotes: string;
   rejectedSources: RejectedSource[];
   queriesUsed: string[];
+  heroImage?: VerifiedHeroImage;
 }
 
 export const articleSectionSchema = z.object({
