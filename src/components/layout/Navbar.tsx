@@ -65,7 +65,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#f7f8fa]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 pt-3 pb-2 sm:px-6">
           <div className="flex items-center justify-between gap-3 rounded-full bg-[#111318] px-4 py-2.5 text-white shadow-md shadow-black/10 sm:px-5 sm:py-3">
             {/* Kiri: Brand Satu Blog */}
