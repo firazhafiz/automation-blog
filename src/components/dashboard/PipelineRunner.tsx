@@ -378,13 +378,7 @@ export function PipelineRunner({
               "Antrean kosong: sistem akan membuat ide topik baru secara otomatis."
             )}
           </span>
-          <Link
-            href="/queue"
-            className="inline-flex items-center gap-1 font-semibold text-[#facc15] transition-opacity hover:opacity-80"
-          >
-            <span>Lihat antrean ({queuedCount})</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          
         </div>
       </form>
 

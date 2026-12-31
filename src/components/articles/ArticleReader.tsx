@@ -186,12 +186,6 @@ export function ArticleReader({
             {hero.credit}
           </span>
         </figcaption>
-        <p className="mt-2 text-[11px] text-[#6b7280]">
-          <strong className="font-semibold text-[#525866]">
-            Deskripsi gambar (alt text):
-          </strong>{" "}
-          {hero.alt}
-        </p>
       </figure>
 
       {/* Kotak Jawaban Singkat 40-60 Kata (Snappy Quote Box) */}

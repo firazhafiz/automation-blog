@@ -37,9 +37,12 @@ function formatDateWib(iso: string): string {
   }
 }
 
+const PAGE_SIZE = 6;
+
 export function ArticleGrid({ articles }: ArticleGridProps) {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [triggerFilter, setTriggerFilter] = useState<TriggerFilter>("all");
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
 
   const filteredArticles = useMemo(() => {
     return articles.filter((art) => {
@@ -52,6 +55,25 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
       return true;
     });
   }, [articles, categoryFilter, triggerFilter]);
+
+  const visibleArticles = useMemo(
+    () => filteredArticles.slice(0, visibleCount),
+    [filteredArticles, visibleCount]
+  );
+  const remainingCount = Math.max(
+    0,
+    filteredArticles.length - visibleArticles.length
+  );
+
+  const handleCategoryChange = (next: CategoryFilter) => {
+    setCategoryFilter(next);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleToggleScheduled = () => {
+    setTriggerFilter((prev) => (prev === "scheduled" ? "all" : "scheduled"));
+    setVisibleCount(PAGE_SIZE);
+  };
 
   return (
     <section aria-label="Daftar artikel jadi">
@@ -68,7 +90,8 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
         </div>
 
         <p className="text-xs font-semibold text-[#525866] tabular-nums">
-          Menampilkan {filteredArticles.length} dari {articles.length} artikel
+          Menampilkan {visibleArticles.length} dari {filteredArticles.length}{" "}
+          artikel
         </p>
       </div>
 
@@ -88,7 +111,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setCategoryFilter(tab.value)}
+                onClick={() => handleCategoryChange(tab.value)}
                 className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] focus-visible:ring-offset-1 ${
                   active
                     ? "bg-[#111318] text-white"
@@ -105,11 +128,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
         <div className="flex items-center justify-between gap-3 border-t border-[#eceef2] pt-2.5 sm:justify-end sm:border-t-0 sm:pt-0">
           <button
             type="button"
-            onClick={() =>
-              setTriggerFilter((prev) =>
-                prev === "scheduled" ? "all" : "scheduled"
-              )
-            }
+            onClick={handleToggleScheduled}
             aria-pressed={triggerFilter === "scheduled"}
             className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] focus-visible:ring-offset-1 ${
               triggerFilter === "scheduled"
@@ -139,6 +158,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
               onClick={() => {
                 setCategoryFilter("all");
                 setTriggerFilter("all");
+                setVisibleCount(PAGE_SIZE);
               }}
               className="btn-ghost mt-4 text-xs underline underline-offset-4"
             >
@@ -147,8 +167,9 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
           )}
         </div>
       ) : (
-        <div className="mt-6 grid gap-y-8 sm:mt-7 sm:gap-x-7 sm:gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-          {filteredArticles.map((article) => {
+        <>
+          <div className="mt-6 grid gap-y-8 sm:mt-7 sm:gap-x-7 sm:gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+            {visibleArticles.map((article) => {
             const catMeta = CATEGORY_META[article.category];
             const isReady = article.status === "siap_ditinjau";
             const hero = resolveArticleHeroImage(article);
@@ -218,8 +239,34 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
                 </div>
               </Link>
             );
-          })}
-        </div>
+            })}
+          </div>
+
+          {filteredArticles.length > PAGE_SIZE && (
+            <div className="mt-8 flex flex-col items-center justify-center gap-2 border-t border-[#e2e5ec] pt-6 sm:flex-row sm:gap-4">
+              {remainingCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="btn-pill-dark w-full cursor-pointer px-6 py-2.5 text-xs sm:w-auto sm:text-sm"
+                >
+                  <span>
+                    Lihat Lebih Banyak (+{Math.min(PAGE_SIZE, remainingCount)}{" "}
+                    artikel)
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(PAGE_SIZE)}
+                  className="btn-ghost cursor-pointer text-xs text-[#525866] underline underline-offset-4 hover:text-[#111318]"
+                >
+                  Tampilkan Lebih Ringkas
+                </button>
+              )}
+            </div>
+          )}
+        </>
       )}
     </section>
   );
