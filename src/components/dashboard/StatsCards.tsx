@@ -34,9 +34,9 @@ export function StatsCards({
 
   return (
     <section aria-label="Ringkasan hasil penulisan otomatis">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {/* Kartu 1: Kotak utuh tajam beraksen kuning */}
-        <div className="snappy-summary-yellow flex flex-col p-5">
+        <div className="snappy-summary-yellow flex flex-col p-4 sm:p-5">
           <div className="flex min-h-8 items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide uppercase opacity-80">
               Artikel Siap Ditinjau
@@ -46,8 +46,8 @@ export function StatsCards({
             </span>
           </div>
 
-          <div className="mt-4 flex min-h-10 items-baseline gap-2">
-            <span className="text-4xl font-extrabold leading-none tracking-tight tabular-nums">
+          <div className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-3xl font-extrabold leading-none tracking-tight tabular-nums sm:text-4xl">
               {articleStats.readyCount}
             </span>
             <span className="text-xs font-semibold opacity-85">
@@ -70,7 +70,7 @@ export function StatsCards({
         </div>
 
         {/* Kartu 2: Rata-Rata Nilai Kualitas */}
-        <div className="snappy-card flex flex-col p-5">
+        <div className="snappy-card flex flex-col p-4 sm:p-5">
           <div className="flex min-h-8 items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide text-[#525866] uppercase">
               Rata-Rata Nilai Kualitas
@@ -81,7 +81,7 @@ export function StatsCards({
           </div>
 
           <div className="mt-4 flex min-h-10 items-baseline gap-1.5">
-            <span className="text-4xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums">
+            <span className="text-3xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums sm:text-4xl">
               {avgAll}
             </span>
             <span className="text-sm font-semibold text-[#525866]">/100</span>
@@ -95,7 +95,7 @@ export function StatsCards({
         </div>
 
         {/* Kartu 3: Jadwal & Cek Topik */}
-        <div className="snappy-card flex flex-col p-5">
+        <div className="snappy-card flex flex-col p-4 sm:p-5">
           <div className="flex min-h-8 items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide text-[#525866] uppercase">
               Jadwal &amp; Cek Topik
@@ -105,8 +105,8 @@ export function StatsCards({
             </span>
           </div>
 
-          <div className="mt-4 flex min-h-10 items-baseline gap-2">
-            <span className="text-4xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums">
+          <div className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-3xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums sm:text-4xl">
               {runStats.successRuns}
             </span>
             <span className="text-xs font-semibold text-[#525866]">
@@ -124,7 +124,7 @@ export function StatsCards({
         </div>
 
         {/* Kartu 4: Perkiraan Biaya per Artikel */}
-        <div className="snappy-card flex flex-col p-5">
+        <div className="snappy-card flex flex-col p-4 sm:p-5">
           <div className="flex min-h-8 items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide text-[#525866] uppercase">
               Perkiraan Biaya / Artikel
@@ -134,8 +134,8 @@ export function StatsCards({
             </span>
           </div>
 
-          <div className="mt-4 flex min-h-10 items-baseline gap-2">
-            <span className="text-3xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums">
+          <div className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-2xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums sm:text-3xl">
               {formatIdr(runStats.avgCostIdr)}
             </span>
             <span className="text-xs font-medium text-[#525866] tabular-nums">

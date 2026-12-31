@@ -19,7 +19,7 @@ export default async function QueuePage() {
   const topics = await listTopics();
 
   return (
-    <div className="mx-auto max-w-9xl px-4 py-8 sm:px-20 sm:py-10">
+    <div className="mx-auto max-w-9xl px-4 py-6 sm:px-20 sm:py-10">
       <TopicQueueClient topics={topics} />
     </div>
   );

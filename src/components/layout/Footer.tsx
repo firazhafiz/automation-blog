@@ -3,9 +3,9 @@ import { Quote } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-white/10 bg-[#111318] text-slate-300">
-      <div className="mx-auto max-w-7xl px-6 py-12">
-        <div className="grid gap-10 md:grid-cols-12">
+    <footer className="mt-14 border-t border-white/10 bg-[#111318] text-slate-300 sm:mt-20">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-10">
           {/* Kiri: Brand Satu Blog */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5">
@@ -32,16 +32,19 @@ export function Footer() {
             <h3 className="text-xs font-bold tracking-wider text-white uppercase">
               Menu Utama
             </h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-400">
+            <ul className="mt-3 space-y-2 text-sm text-slate-400 sm:space-y-2.5">
               <li>
-                <Link href="/" className="transition-colors hover:text-[#facc15]">
-                  Ringkasan & Artikel
+                <Link
+                  href="/"
+                  className="inline-block py-0.5 transition-colors hover:text-[#facc15] sm:py-0"
+                >
+                  Ringkasan &amp; Artikel
                 </Link>
               </li>
               <li>
                 <Link
                   href="/queue"
-                  className="transition-colors hover:text-[#facc15]"
+                  className="inline-block py-0.5 transition-colors hover:text-[#facc15] sm:py-0"
                 >
                   Antrean Topik
                 </Link>
@@ -49,40 +52,37 @@ export function Footer() {
               <li>
                 <Link
                   href="/history"
-                  className="transition-colors hover:text-[#facc15]"
+                  className="inline-block py-0.5 transition-colors hover:text-[#facc15] sm:py-0"
                 >
-                  Riwayat & Biaya
+                  Riwayat &amp; Biaya
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Kanan: Tentang Pratinjau */}
+          {/* Kanan: Catatan Pratinjau & Layanan Krisis */}
           <div className="md:col-span-4">
             <h3 className="text-xs font-bold tracking-wider text-white uppercase">
-              Tentang Pratinjau Ini
+              Catatan Pratinjau
             </h3>
-            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-400">
-              <li>
-                • Seluruh artikel berhenti di halaman demo ini dan tidak
-                diterbitkan ke{" "}
-                <span className="text-slate-200">satupersen.net</span>.
-              </li>
-              <li>
-                • Setiap artikel menunggu peninjauan tim Satu Persen sebelum
-                layak terbit.
-              </li>
-              <li>
-                • Untuk kondisi krisis psikologis, hubungi{" "}
-                <span className="text-slate-200">119 tekan 8 (Healing119)</span>{" "}
-                atau IGD rumah sakit terdekat.
-              </li>
-            </ul>
+            <p className="mt-3 text-sm leading-relaxed text-slate-400">
+              Seluruh artikel hanya tampil di halaman demo ini, tidak
+              diterbitkan ke{" "}
+              <span className="text-slate-200">satupersen.net</span>, dan
+              menunggu peninjauan tim Satu Persen.
+            </p>
+            <p className="mt-4 border-l-2 border-[#facc15] pl-3.5 text-xs leading-relaxed text-slate-300">
+              Dalam kondisi krisis psikologis, hubungi{" "}
+              <strong className="font-semibold text-white">
+                119 tekan 8 (Healing119)
+              </strong>{" "}
+              atau IGD rumah sakit terdekat.
+            </p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>Satu Blog: Pratinjau Demo Penulisan Artikel Harian Satu Persen</p>
+        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:mt-10 sm:flex-row sm:items-center">
+          <p>Pratinjau Demo Penulisan Artikel Harian Satu Persen</p>
           <p>Halaman Demo · Tidak untuk Publikasi</p>
         </div>
       </div>

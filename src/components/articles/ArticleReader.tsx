@@ -102,15 +102,15 @@ export function ArticleReader({
       )}
 
       {/* Header Editorial Terbuka */}
-      <header className="border-b border-[#dde1ea] pb-7">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <header className="border-b border-[#dde1ea] pb-6 sm:pb-7">
+        <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center sm:gap-2">
           <span className="text-xs font-extrabold tracking-widest text-[#525866] uppercase">
             {catMeta.label}
           </span>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#525866]">
+          <div className="flex flex-col gap-1 text-[11px] text-[#525866] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1 sm:text-xs">
             <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#111318]" />
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#111318]" />
               <span>
                 Terbit{" "}
                 <strong className="font-semibold text-[#111318]">
@@ -119,7 +119,7 @@ export function ArticleReader({
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#111318]" />
+              <Clock className="h-3.5 w-3.5 shrink-0 text-[#111318]" />
               <span>
                 Diperbarui{" "}
                 <strong className="font-semibold text-[#111318]">
@@ -130,11 +130,11 @@ export function ArticleReader({
           </div>
         </div>
 
-        <h1 className="mt-4 text-3xl font-extrabold leading-[1.18] tracking-tight text-[#111318] sm:text-4xl">
+        <h1 className="mt-5 text-2xl font-extrabold leading-tight tracking-tight text-[#111318] sm:mt-4 sm:text-4xl sm:leading-[1.18]">
           {article.title}
         </h1>
 
-        <p className="mt-3 text-base leading-relaxed text-[#525866]">
+        <p className="mt-2.5 text-sm leading-relaxed text-[#525866] sm:mt-3 sm:text-base">
           {article.meta_description}
         </p>
 
@@ -198,7 +198,7 @@ export function ArticleReader({
       <section
         id="jawaban-singkat"
         aria-label="Jawaban Singkat"
-        className="snappy-quote-box mt-8 scroll-mt-24 p-6"
+        className="snappy-quote-box mt-7 scroll-mt-24 p-4 sm:mt-8 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-extrabold tracking-widest text-[#111318] uppercase">
@@ -208,7 +208,7 @@ export function ArticleReader({
             {directAnswerWordCount} kata
           </span>
         </div>
-        <p className="mt-3 text-base font-medium leading-relaxed text-[#111318]">
+        <p className="mt-3 text-sm font-medium leading-relaxed text-[#111318] sm:text-base">
           {article.direct_answer}
         </p>
       </section>
@@ -218,7 +218,7 @@ export function ArticleReader({
         <section
           id="poin-penting"
           aria-label="Poin Penting"
-          className="snappy-takeaway-card mt-6 scroll-mt-24 p-6"
+          className="snappy-takeaway-card mt-5 scroll-mt-24 p-4 sm:mt-6 sm:p-6"
         >
           <h2 className="text-sm font-extrabold tracking-wide text-[#111318] uppercase">
             Poin Penting yang Perlu Kamu Tahu
@@ -251,8 +251,8 @@ export function ArticleReader({
               <HeadingTag
                 className={
                   section.level === 3
-                    ? "text-xl font-bold leading-snug tracking-tight text-[#111318]"
-                    : "text-2xl font-extrabold leading-snug tracking-tight text-[#111318]"
+                    ? "text-lg font-bold leading-snug tracking-tight text-[#111318] sm:text-xl"
+                    : "text-xl font-extrabold leading-snug tracking-tight text-[#111318] sm:text-2xl"
                 }
               >
                 {sanitizeDisplayText(section.heading)}
@@ -294,12 +294,12 @@ export function ArticleReader({
       {article.internal_links.length > 0 && (
         <aside
           aria-label="Layanan Satu Persen yang relevan"
-          className="snappy-dark-banner mt-12 p-6 text-white sm:p-8"
+          className="snappy-dark-banner mt-10 p-5 text-white sm:mt-12 sm:p-8"
         >
           <p className="text-[11px] font-bold tracking-widest text-[#facc15] uppercase">
             Langkah Lanjutan Bersama Satu Persen
           </p>
-          <h2 className="mt-1.5 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+          <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-white sm:text-2xl">
             Butuh pendampingan yang lebih personal dan terarah?
           </h2>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">
@@ -307,7 +307,7 @@ export function ArticleReader({
             psikolog profesional melalui layanan resmi Satu Persen di bawah ini.
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
             {article.internal_links.map((link, idx) => (
               <a
                 key={`${link.url}-${idx}`}
@@ -316,12 +316,12 @@ export function ArticleReader({
                 rel="noopener noreferrer"
                 className={
                   idx === 0
-                    ? "btn-pill-yellow px-5 py-2.5 text-xs sm:text-sm"
-                    : "inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:text-sm"
+                    ? "btn-pill-yellow w-full px-5 py-2.5 text-xs sm:w-auto sm:text-sm"
+                    : "inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 sm:w-auto sm:text-sm"
                 }
               >
                 <span>{link.anchorText}</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-4 w-4 shrink-0" />
               </a>
             ))}
           </div>
@@ -333,7 +333,7 @@ export function ArticleReader({
         <aside
           role="note"
           aria-label="Informasi layanan krisis kesehatan mental"
-          className="mt-8 border-l-4 border-[#b91c1c] bg-[#fef2f2] p-6 text-[#7f1d1d]"
+          className="mt-7 border-l-4 border-[#b91c1c] bg-[#fef2f2] p-4 text-[#7f1d1d] sm:mt-8 sm:p-6"
         >
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#b91c1c] text-white">
@@ -361,7 +361,7 @@ export function ArticleReader({
           <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase">
             Tanya Jawab Singkat
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111318]">
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#111318] sm:text-2xl">
             Pertanyaan yang Sering Ditanyakan (FAQ)
           </h2>
 
@@ -376,7 +376,7 @@ export function ArticleReader({
                     aria-expanded={isOpen}
                     className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left focus:outline-none"
                   >
-                    <span className="text-base font-bold text-[#111318]">
+                    <span className="text-sm font-bold leading-snug text-[#111318] sm:text-base">
                       {sanitizeDisplayText(item.question)}
                     </span>
                     <ChevronDown
@@ -386,7 +386,7 @@ export function ArticleReader({
                     />
                   </button>
                   {isOpen && (
-                    <div className="pb-5 pr-8 text-sm leading-relaxed text-[#374151]">
+                    <div className="pb-5 pr-2 text-sm leading-relaxed text-[#374151] sm:pr-8">
                       {sanitizeDisplayText(item.answer)}
                     </div>
                   )}
@@ -431,7 +431,7 @@ export function ArticleReader({
                       href={ref.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-start gap-1.5 text-sm font-bold text-[#111318] decoration-[#facc15] decoration-2 underline-offset-4 hover:underline"
+                      className="group inline-flex items-start gap-1.5 break-words text-sm font-bold text-[#111318] decoration-[#facc15] decoration-2 underline-offset-4 hover:underline"
                     >
                       <span>{sanitizeDisplayText(ref.title)}</span>
                       <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#525866] group-hover:text-[#111318]" />
@@ -463,7 +463,7 @@ export function ArticleReader({
               <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase">
                 Lanjutkan Membaca
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111318]">
+              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#111318] sm:text-2xl">
                 Artikel Lainnya di Satu Blog
               </h2>
             </div>

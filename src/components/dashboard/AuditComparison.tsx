@@ -49,12 +49,12 @@ export function AuditComparison() {
       className="border-t-2 border-[#111318] pt-8"
     >
       {/* Header editorial terbuka di atas kanvas */}
-      <div className="flex flex-col justify-between gap-3 pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-3 pb-5 sm:flex-row sm:items-end sm:pb-6">
         <div>
           <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase">
             Hasil Peninjauan Editorial
           </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111318]">
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#111318] sm:text-2xl">
             Blog Saat Ini vs Standar Satu Blog
           </h2>
           <p className="mt-1 text-xs text-[#525866] sm:text-sm">
@@ -80,7 +80,7 @@ export function AuditComparison() {
         {AUDIT_ROWS.map((row) => (
           <div
             key={row.area}
-            className="grid gap-4 py-6 md:grid-cols-12 md:items-start md:gap-6"
+            className="grid gap-3.5 py-5 sm:py-6 md:grid-cols-12 md:items-start md:gap-6"
           >
             <div className="md:col-span-3">
               <p className="text-base font-extrabold text-[#111318]">

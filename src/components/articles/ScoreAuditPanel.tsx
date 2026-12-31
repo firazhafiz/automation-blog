@@ -138,11 +138,11 @@ export function ScoreAuditPanel({
       </div>
 
       {/* 3 Kartu Nilai SEO, AEO, GEO dengan Alasan Lengkap */}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
         {scoreCards.map((card) => (
           <div
             key={card.key}
-            className="snappy-card flex flex-col justify-between p-5"
+            className="snappy-card flex flex-col justify-between p-4 sm:p-5"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
@@ -235,9 +235,9 @@ export function ScoreAuditPanel({
             type="button"
             onClick={() => setShowChecklist((prev) => !prev)}
             aria-expanded={showChecklist}
-            className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left focus:outline-none"
+            className="flex w-full cursor-pointer items-start justify-between gap-3 py-4 text-left focus:outline-none sm:items-center"
           >
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex min-w-0 flex-col items-start gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
               <span className="text-sm font-bold text-[#111318]">
                 Daftar Pemeriksaan Standar Kualitas
               </span>
@@ -250,7 +250,7 @@ export function ScoreAuditPanel({
               </span>
             </div>
 
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#525866]">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap pt-0.5 text-xs font-semibold text-[#525866] sm:pt-0">
               <span>{showChecklist ? "Sembunyikan" : "Lihat rincian"}</span>
               {showChecklist ? (
                 <ChevronUp className="h-4 w-4" />
@@ -265,7 +265,7 @@ export function ScoreAuditPanel({
               {checks.map((check) => (
                 <div
                   key={check.id}
-                  className="flex items-start justify-between gap-4 py-3 text-xs"
+                  className="flex flex-col items-start justify-between gap-2 py-3 text-xs sm:flex-row sm:gap-4"
                 >
                   <div className="flex items-start gap-2.5">
                     {check.passed ? (

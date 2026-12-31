@@ -65,14 +65,14 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   );
 
   return (
-    <div className="mx-auto max-w-9xl px-4 py-8 sm:px-20 sm:py-10">
+    <div className="mx-auto max-w-9xl px-4 py-6 sm:px-20 sm:py-10">
       {/* Structured data JSON-LD resmi artikel */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLdString }}
       />
 
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid gap-7 lg:grid-cols-12 lg:gap-10">
         {/* Sidebar Kiri: Ringkasan Kuning (ikut scroll) + Daftar Isi (Sticky) */}
         <div className="lg:col-span-3">
           <ArticleTocSidebar
@@ -85,21 +85,21 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         </div>
 
         {/* Kolom Utama: Isi Bacaan Artikel + Panel Penilaian & Ekspor */}
-        <div className="space-y-14 lg:col-span-9">
+        <div className="min-w-0 space-y-10 sm:space-y-14 lg:col-span-9">
           <ArticleReader
             article={article}
             relatedArticles={relatedArticles}
           />
 
           {/* Panel Penilaian Kualitas & Unduh Berkas */}
-          <div className="border-t-2 border-[#111318] pt-8">
+          <div className="border-t-2 border-[#111318] pt-7 sm:pt-8">
             <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end">
               <div>
                 <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase">
-                  Pemeriksaan & Ekspor Artikel
+                  Pemeriksaan &amp; Ekspor Artikel
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111318]">
-                  Penilaian Kualitas & Unduh Berkas
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#111318] sm:text-2xl">
+                  Penilaian Kualitas &amp; Unduh Berkas
                 </h2>
                 <p className="mt-1 text-xs text-[#525866] sm:text-sm">
                   Rincian skor kualitas otomatis beserta alasan penilaiannya dan

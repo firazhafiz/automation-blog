@@ -35,25 +35,25 @@ export default async function HomePage() {
   const queuedTopics = allTopics.filter((t) => t.status === "queued");
 
   return (
-    <div className="mx-auto max-w-9xl space-y-10 px-4 py-8 sm:px-20 sm:py-10">
+    <div className="mx-auto max-w-9xl space-y-8 px-4 py-6 sm:space-y-10 sm:px-20 sm:py-10">
       {/* Header Editorial Ringkas */}
-      <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-7 lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-6 sm:pb-7 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold tracking-widest text-[#525866] uppercase">
+          <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase sm:text-xs">
             Ruang Editorial Harian Satu Persen
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111318] sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-[#111318] sm:text-4xl">
             Artikel blog siap ditinjau,{" "}
             <span className="yellow-marker">otomatis setiap hari.</span>
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#525866] sm:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-[#525866] sm:mt-3 sm:text-base">
             Setiap hari pukul 09.00 WIB sistem memilih topik relevan, memeriksa
             sumber rujukan aktif, menulis artikel lengkap, lalu menilainya
             sebelum siap ditinjau tim Satu Persen.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#525866]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#525866]">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-[#111318]" />
             Jadwal harian: 09.00 WIB
@@ -78,12 +78,14 @@ export default async function HomePage() {
       {/* 2. Daftar Artikel Jadi */}
       <ArticleGrid articles={articles} />
 
-      {/* 3. Panel Jalankan Sekarang */}
-      <PipelineRunner
-        nextTopicTitle={queuedTopics[0]?.title ?? null}
-        queuedCount={queuedTopics.length}
-        initialQuota={initialQuota}
-      />
+      {/* 3. Panel Jalankan Sekarang (beri ruang ekstra di HP agar tidak mepet artikel terakhir) */}
+      <div className="pt-4 sm:pt-0">
+        <PipelineRunner
+          nextTopicTitle={queuedTopics[0]?.title ?? null}
+          queuedCount={queuedTopics.length}
+          initialQuota={initialQuota}
+        />
+      </div>
 
       {/* 4. Perbandingan Standar Kualitas */}
       <AuditComparison />

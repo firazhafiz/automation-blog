@@ -267,7 +267,7 @@ export function PipelineRunner({
   return (
     <section
       id="jalankan-sekarang"
-      className="snappy-dark-banner scroll-mt-24 p-6 text-white sm:p-8"
+      className="snappy-dark-banner scroll-mt-24 p-5 text-white sm:p-8"
       aria-label="Jalankan Sekarang"
     >
       {/* Header banner gelap */}
@@ -407,7 +407,7 @@ export function PipelineRunner({
 
       {/* Panel progres interaktif: hanya muncul saat proses dimulai */}
       {hasStarted && (
-        <div className="mt-6 border border-white/15 bg-[#181b23] p-5">
+        <div className="mt-6 border border-white/15 bg-[#181b23] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               {isRunning ? (
@@ -450,7 +450,7 @@ export function PipelineRunner({
             />
           </div>
 
-          <div className="mt-5 grid grid-cols-6 gap-2">
+          <div className="mt-5 grid grid-cols-6 gap-1.5 sm:gap-2">
             {steps.map((item) => {
               const isStepRunning = item.status === "running";
               const isDone = item.status === "success";

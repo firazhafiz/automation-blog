@@ -58,7 +58,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
       {/* Judul bagian */}
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#111318]">
+          <h2 className="text-xl font-extrabold tracking-tight text-[#111318] sm:text-2xl">
             Artikel Siap Ditinjau
           </h2>
           <p className="mt-1 text-xs text-[#525866] sm:text-sm">
@@ -73,8 +73,8 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
       </div>
 
       {/* Bar filter satu baris penuh yang rapi dan seimbang */}
-      <div className="mt-5 flex flex-col gap-3 border-y border-[#e2e5ec] py-3 sm:flex-row sm:items-center sm:justify-between">
-        {/* Kiri: Tab kategori (rounded-full permanen agar transisi mulus tanpa kilasan kotak) */}
+      <div className="mt-4 flex flex-col gap-2.5 border-y border-[#e2e5ec] py-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        {/* Kiri: Tab kategori (wrap rapi tanpa scrollbar abu-abu di HP) */}
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="tablist"
@@ -89,7 +89,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCategoryFilter(tab.value)}
-                className={`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] focus-visible:ring-offset-1 ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111318] focus-visible:ring-offset-1 ${
                   active
                     ? "bg-[#111318] text-white"
                     : "bg-transparent text-[#525866] hover:text-[#111318]"
@@ -102,7 +102,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
         </div>
 
         {/* Kanan: Toggle jadwal otomatis */}
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
+        <div className="flex items-center justify-between gap-3 border-t border-[#eceef2] pt-2.5 sm:justify-end sm:border-t-0 sm:pt-0">
           <button
             type="button"
             onClick={() =>
@@ -147,7 +147,7 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
           )}
         </div>
       ) : (
-        <div className="mt-7 grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-y-8 sm:mt-7 sm:gap-x-7 sm:gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {filteredArticles.map((article) => {
             const catMeta = CATEGORY_META[article.category];
             const isReady = article.status === "siap_ditinjau";

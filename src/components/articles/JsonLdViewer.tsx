@@ -28,28 +28,28 @@ export function JsonLdViewer({ jsonLd }: JsonLdViewerProps) {
       aria-label="Data terstruktur artikel"
       className="border-b border-[#dde1ea] pb-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div className="flex items-start justify-between gap-3 py-4 sm:items-center">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="flex cursor-pointer items-center gap-2.5 text-left focus:outline-none"
+          className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1.5 text-left focus:outline-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5"
         >
-          <Code2 className="h-4 w-4 text-[#111318]" />
-          <span className="text-sm font-bold text-[#111318]">
-            Data Terstruktur Artikel (JSON-LD)
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-[#111318]">
+            <Code2 className="h-4 w-4 shrink-0 text-[#111318]" />
+            <span>Data Terstruktur Artikel (JSON-LD)</span>
           </span>
           <span className="badge-soft-green px-2.5 py-0.5 text-[11px] font-semibold">
             Siap Digunakan
           </span>
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3 pt-0.5 sm:pt-0">
           {expanded && (
             <button
               type="button"
               onClick={handleCopy}
-              className="btn-ghost cursor-pointer text-xs text-[#525866] hover:text-[#111318]"
+              className="btn-ghost cursor-pointer whitespace-nowrap text-xs text-[#525866] hover:text-[#111318]"
             >
               {copied ? (
                 <>
@@ -68,7 +68,7 @@ export function JsonLdViewer({ jsonLd }: JsonLdViewerProps) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="btn-ghost cursor-pointer text-xs text-[#525866] hover:text-[#111318]"
+            className="btn-ghost cursor-pointer whitespace-nowrap text-xs text-[#525866] hover:text-[#111318]"
           >
             <span>{expanded ? "Tutup" : "Lihat cuplikan"}</span>
             {expanded ? (

@@ -127,18 +127,18 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
   }, [topics, statusFilter, categoryFilter]);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8 sm:space-y-10">
       {/* Header Editorial Halaman Antrean */}
-      <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-7 lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-6 sm:pb-7 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold tracking-widest text-[#525866] uppercase">
+          <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase sm:text-xs">
             Perencanaan Redaksi Otomatis
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#111318] sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-[#111318] sm:text-4xl">
             Antrean Topik &amp;{" "}
             <span className="yellow-marker">Alasan Pemilihan</span>
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#525866] sm:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-[#525866] sm:mt-3 sm:text-base">
             Daftar topik yang dijadwalkan untuk ditulis secara bergilir beserta
             alasan editorialnya, dilengkapi penyaring otomatis untuk topik
             berisiko tinggi.
@@ -152,9 +152,9 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
 
       {/* 3 Kartu Ringkasan Antrean (Sejajar rata di satu garis) */}
       <section aria-label="Ringkasan antrean topik">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3">
           {/* Kartu 1: Kuning sorotan topik berikutnya */}
-          <div className="snappy-summary-yellow flex flex-col p-5">
+          <div className="snappy-summary-yellow flex flex-col p-4 sm:p-5">
             <div className="flex min-h-8 items-center justify-between gap-2">
               <span className="text-xs font-bold tracking-wide uppercase opacity-80">
                 Siap Diproses Berikutnya
@@ -164,8 +164,8 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
               </span>
             </div>
 
-            <div className="mt-4 flex min-h-10 items-baseline gap-2">
-              <span className="text-4xl font-extrabold leading-none tracking-tight tabular-nums">
+            <div className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-3xl font-extrabold leading-none tracking-tight tabular-nums sm:text-4xl">
                 {queuedNormal.length}
               </span>
               <span className="text-xs font-semibold opacity-85">
@@ -181,7 +181,7 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
           </div>
 
           {/* Kartu 2: Selesai ditulis */}
-          <div className="snappy-card flex flex-col p-5">
+          <div className="snappy-card flex flex-col p-4 sm:p-5">
             <div className="flex min-h-8 items-center justify-between gap-2">
               <span className="text-xs font-bold tracking-wide text-[#525866] uppercase">
                 Sudah Selesai Ditulis
@@ -191,8 +191,8 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
               </span>
             </div>
 
-            <div className="mt-4 flex min-h-10 items-baseline gap-2">
-              <span className="text-4xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums">
+            <div className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-3xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums sm:text-4xl">
                 {completedCount}
               </span>
               <span className="text-xs font-semibold text-[#525866]">
@@ -207,7 +207,7 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
           </div>
 
           {/* Kartu 3: Penyaring Keamanan Kesehatan Mental */}
-          <div className="snappy-card flex flex-col p-5">
+          <div className="snappy-card flex flex-col p-4 sm:p-5">
             <div className="flex min-h-8 items-center justify-between gap-2">
               <span className="text-xs font-bold tracking-wide text-[#525866] uppercase">
                 Penyaring Risiko Tinggi
@@ -217,8 +217,8 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
               </span>
             </div>
 
-            <div className="mt-4 flex min-h-10 items-baseline gap-2">
-              <span className="text-4xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums">
+            <div className="mt-4 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-3xl font-extrabold leading-none tracking-tight text-[#111318] tabular-nums sm:text-4xl">
                 {highRiskOrHeldCount}
               </span>
               <span className="text-xs font-semibold text-[#525866]">
@@ -236,7 +236,54 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
 
       {/* Bar Filter Status & Kategori */}
       <section aria-label="Daftar topik antrean">
-        <div className="flex flex-col gap-3 border-y border-[#e2e5ec] py-3 lg:flex-row lg:items-center lg:justify-between">
+        {/* Filter Mobile (< sm): 2 dropdown rapi sejajar tanpa scrollbar */}
+        <div className="grid grid-cols-2 gap-2.5 border-y border-[#e2e5ec] py-3.5 sm:hidden">
+          <div>
+            <label
+              htmlFor="queue-status-mobile"
+              className="block text-[10px] font-bold tracking-wider text-[#525866] uppercase"
+            >
+              Status
+            </label>
+            <select
+              id="queue-status-mobile"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+              className="mt-1 w-full rounded-none border border-[#d6dae4] bg-white px-2.5 py-2 text-xs font-semibold text-[#111318] focus:border-[#111318] focus:outline-none"
+            >
+              {STATUS_TABS.map((tab) => (
+                <option key={tab.value} value={tab.value}>
+                  {tab.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="queue-category-mobile"
+              className="block text-[10px] font-bold tracking-wider text-[#525866] uppercase"
+            >
+              Kategori
+            </label>
+            <select
+              id="queue-category-mobile"
+              value={categoryFilter}
+              onChange={(e) =>
+                setCategoryFilter(e.target.value as "all" | ArticleCategory)
+              }
+              className="mt-1 w-full rounded-none border border-[#d6dae4] bg-white px-2.5 py-2 text-xs font-semibold text-[#111318] focus:border-[#111318] focus:outline-none"
+            >
+              <option value="all">Semua Kategori</option>
+              <option value="kesehatan_mental">Kesehatan Mental</option>
+              <option value="pengembangan_diri">Pengembangan Diri</option>
+              <option value="perusahaan">Perusahaan</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Filter Desktop (sm+): pill tab asli 100% utuh */}
+        <div className="hidden flex-col gap-3 border-y border-[#e2e5ec] py-3 sm:flex lg:flex-row lg:items-center lg:justify-between">
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="tablist"
@@ -320,56 +367,60 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
               return (
                 <article
                   key={topic.id}
-                  className="grid gap-5 py-7 lg:grid-cols-12 lg:items-start"
+                  className="grid gap-4 py-6 sm:gap-5 sm:py-7 lg:grid-cols-12 lg:items-start"
                 >
                   {/* Kolom Kiri: Prioritas / Pengawasan Khusus, Kategori, & Status */}
                   <div className="lg:col-span-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`text-xs font-extrabold tracking-wider tabular-nums ${
-                          isHighRisk ? "text-[#991b1b]" : "text-[#525866]"
-                        }`}
-                      >
-                        {isHighRisk
-                          ? "PENGAWASAN KHUSUS"
-                          : `PRIORITAS #${topic.priority}`}
-                      </span>
-                      {isNextUp && (
-                        <span className="rounded-full bg-[#facc15] px-2.5 py-0.5 text-[11px] font-bold text-[#111318]">
-                          Berikutnya
+                    <div className="flex flex-wrap items-center justify-between gap-2 lg:flex-col lg:items-start lg:gap-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-xs font-extrabold tracking-wider tabular-nums ${
+                            isHighRisk ? "text-[#991b1b]" : "text-[#525866]"
+                          }`}
+                        >
+                          {isHighRisk
+                            ? "PENGAWASAN KHUSUS"
+                            : `PRIORITAS #${topic.priority}`}
                         </span>
-                      )}
+                        {isNextUp && (
+                          <span className="rounded-full bg-[#facc15] px-2.5 py-0.5 text-[11px] font-bold text-[#111318]">
+                            Berikutnya
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 lg:mt-3 lg:gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
+                        >
+                          {badge.label}
+                        </span>
+                        {isHighRisk && (
+                          <span className="badge-soft-coral inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold">
+                            <ShieldAlert className="h-3 w-3" />
+                            Risiko Tinggi
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#111318] uppercase">
-                      {catMeta.label}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
-                      >
-                        {badge.label}
-                      </span>
-                      {isHighRisk && (
-                        <span className="badge-soft-coral inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold">
-                          <ShieldAlert className="h-3 w-3" />
-                          Risiko Tinggi
-                        </span>
-                      )}
-                    </div>
-
-                    {targetDateLabel && (
-                      <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#525866]">
-                        <Calendar className="h-3.5 w-3.5 text-[#111318]" />
-                        <span>Target: {targetDateLabel}</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 lg:mt-2 lg:block">
+                      <p className="text-[11px] font-bold tracking-wider text-[#111318] uppercase lg:text-xs">
+                        {catMeta.label}
                       </p>
-                    )}
+
+                      {targetDateLabel && (
+                        <p className="inline-flex items-center gap-1.5 text-xs text-[#525866] lg:mt-3">
+                          <Calendar className="h-3.5 w-3.5 text-[#111318]" />
+                          <span>Target: {targetDateLabel}</span>
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   {/* Kolom Kanan: Judul, Alasan Dipilih, & Detail Editorial */}
-                  <div className="space-y-3.5 lg:col-span-9">
-                    <h2 className="text-xl font-extrabold leading-snug tracking-tight text-[#111318]">
+                  <div className="space-y-4 lg:col-span-9 lg:space-y-3.5">
+                    <h2 className="text-lg font-extrabold leading-snug tracking-tight text-[#111318] sm:text-xl">
                       {sanitizeDisplayText(topic.title)}
                     </h2>
 
@@ -401,7 +452,7 @@ export function TopicQueueClient({ topics }: TopicQueueClientProps) {
                     </div>
 
                     {/* Metadata kata kunci, tujuan pencarian, & layanan tujuan */}
-                    <div className="grid gap-3 pt-1 text-xs text-[#525866] sm:grid-cols-3">
+                    <div className="grid gap-3 border-t border-[#eceef2] pt-3 text-xs text-[#525866] sm:grid-cols-3 sm:border-t-0 sm:pt-1">
                       <div>
                         <p className="font-bold text-[#111318]">
                           Kata Kunci Utama
