@@ -122,7 +122,7 @@ export const llmAuditJudgementSchema = z.object({
 export type LlmAuditJudgement = z.infer<typeof llmAuditJudgementSchema>;
 
 export const generatedTopicCandidateSchema = z.object({
-  title: z.string().min(20).max(65),
+  title: z.string().min(15).max(95),
   primary_keyword: z.string().min(3),
   search_intent: z.string().min(15),
   category: z.enum(["kesehatan_mental", "pengembangan_diri", "perusahaan"]),

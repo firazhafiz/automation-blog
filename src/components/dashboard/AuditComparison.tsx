@@ -14,7 +14,7 @@ const AUDIT_ROWS: AuditComparisonRow[] = [
     currentGap:
       "Judul di Google berbeda dari judul halaman pada contoh artikel overthinking, judul artikel perusahaan terlalu panjang (81 karakter), ada label internal yang ikut tampil, dan tautan formulir ditulis berupa alamat tautan mentah.",
     automationStandard:
-      "Judul Google dan judul halaman selalu sama serta ringkas (45-60 karakter), tautan layanan Satu Persen memakai kalimat yang natural, dan setiap topik diverifikasi lebih dulu agar tidak terjadi duplikasi.",
+      "Judul Google dan judul halaman selalu sama serta ringkas (target 45-60 karakter), tautan layanan Satu Persen memakai kalimat yang natural, dan setiap topik diverifikasi lebih dulu agar tidak terjadi duplikasi.",
   },
   {
     area: "AEO",
@@ -36,7 +36,7 @@ const AUDIT_ROWS: AuditComparisonRow[] = [
     area: "Etika Kesehatan Mental",
     subtitle: "Aman dan bertanggung jawab",
     currentGap:
-      "Pesan layanan krisis hanya berada di bagian bawah situs sehingga mudah terlewat, dan belum ada penyaring otomatis untuk topik yang berisiko tinggi.",
+      "Pesan layanan krisis pada contoh artikel baru berada di bagian bawah situs (footer), belum tertanam langsung di dalam isi artikel kesehatan mental.",
     automationStandard:
       "Topik berisiko tinggi seperti bunuh diri atau menyakiti diri ditahan otomatis untuk tinjauan manusia, isi artikel tidak mendiagnosis atau menjanjikan kesembuhan, serta mencantumkan kontak darurat Healing119 (119, tekan 8) langsung di dalam artikel.",
   },
