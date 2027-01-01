@@ -140,7 +140,11 @@ export async function recoverStaleRunningRuns(maxAgeMinutes = 5): Promise<{
   const nowIso = new Date().toISOString();
 
   for (const run of staleRuns) {
-    const errMsg = `Timeout serverless: eksekusi berhenti di Langkah ${run.current_step} dan melebihi batas waktu (${maxAgeMinutes} menit). Topik dikembalikan ke antrean.`;
+    const stalledStep = Math.min(6, run.current_step + 1);
+    const errMsg =
+      run.current_step > 0
+        ? `Timeout serverless: Tahap 1-${run.current_step} selesai, namun Tahap ${stalledStep} tidak selesai dalam batas waktu server (tidak ada pembaruan setelah ${maxAgeMinutes} menit). Topik dikembalikan ke antrean.`
+        : `Timeout serverless: Tahap 1 tidak selesai dalam batas waktu server (tidak ada pembaruan setelah ${maxAgeMinutes} menit). Topik dikembalikan ke antrean.`;
 
     await updateRun(run.id, {
       status: "failed",

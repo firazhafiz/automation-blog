@@ -21,7 +21,6 @@ import type { DemoQuotaStatus } from "@/lib/auth/demo-guard";
 
 interface PipelineRunnerProps {
   nextTopicTitle: string | null;
-  queuedCount: number;
   initialQuota: DemoQuotaStatus;
 }
 
@@ -109,7 +108,6 @@ interface StepApiResponse {
 
 export function PipelineRunner({
   nextTopicTitle,
-  queuedCount,
   initialQuota,
 }: PipelineRunnerProps) {
   const router = useRouter();
@@ -404,15 +402,7 @@ export function PipelineRunner({
         <div className="mt-6 border border-white/15 bg-[#181b23] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
-              {isRunning ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#facc15]" />
-                  <span>
-                    Tahap {activeStep?.step ?? doneCount + 1} dari 6 sedang
-                    berjalan
-                  </span>
-                </>
-              ) : finalOutcome?.status === "success" ? (
+              {isRunning ? null : finalOutcome?.status === "success" ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-[#4ade80]" />
                   <span>Seluruh tahap selesai</span>
@@ -425,7 +415,7 @@ export function PipelineRunner({
               )}
             </div>
 
-            <span className="text-xs font-bold text-[#facc15] tabular-nums">
+            <span className="ml-auto text-xs font-bold text-[#facc15] tabular-nums">
               {progressPercent}%
             </span>
           </div>

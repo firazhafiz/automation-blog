@@ -78,9 +78,13 @@ function formatFriendlyErrorSummary(rawError: string, currentStep: number): stri
   if (
     lower.includes("timeout") ||
     lower.includes("melebihi batas waktu") ||
+    lower.includes("tidak selesai dalam batas waktu") ||
     lower.includes("abort")
   ) {
-    return `Proses melebihi batas waktu server di Tahap ${currentStep}; topik otomatis dikembalikan ke antrean.`;
+    const nextStep = Math.min(6, currentStep + 1);
+    return currentStep > 0
+      ? `Tahap 1-${currentStep} selesai, namun Tahap ${nextStep} melebihi batas waktu server sehingga tidak sempat menyimpan hasil; topik otomatis dikembalikan ke antrean.`
+      : "Tahap 1 melebihi batas waktu server sehingga proses dihentikan sementara; topik otomatis dikembalikan ke antrean.";
   }
   if (lower.includes("429") || lower.includes("quota") || lower.includes("kuota")) {
     return "Batas pemakaian layanan AI harian sementara tercapai; proses akan dilanjutkan pada jadwal berikutnya.";
@@ -227,28 +231,6 @@ export function RunHistoryClient({ runs, summary }: RunHistoryClientProps) {
 
   return (
     <div className="space-y-8 sm:space-y-10">
-      {/* Header Editorial Halaman Riwayat & Biaya */}
-      <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-6 sm:pb-7 lg:flex-row lg:items-end">
-        <div className="max-w-2xl">
-          <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase sm:text-xs">
-            Transparansi Operasional &amp; Biaya
-          </p>
-          <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-[#111318] sm:text-4xl">
-            Riwayat Proses &amp;{" "}
-            <span className="yellow-marker">Perkiraan Biaya</span>
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#525866] sm:mt-3 sm:text-base">
-            Catatan lengkap seluruh proses penulisan otomatis harian maupun uji
-            manual, lengkap dengan durasi, perkiraan biaya per artikel, dan
-            ringkasan kendala jika ada.
-          </p>
-        </div>
-
-        <p className="text-xs font-semibold text-[#525866] tabular-nums">
-          Total tercatat: {runs.length} proses
-        </p>
-      </section>
-
       {/* 4 Kartu Ringkasan Operasional & Biaya (Sejajar rata di satu garis) */}
       <section aria-label="Ringkasan biaya dan performa proses">
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">

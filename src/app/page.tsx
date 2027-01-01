@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { AuditComparison } from "@/components/dashboard/AuditComparison";
 import { ArticleGrid } from "@/components/dashboard/ArticleGrid";
 import { PipelineRunner } from "@/components/dashboard/PipelineRunner";
 import { StatsCards } from "@/components/dashboard/StatsCards";
+import { HomeDynamicSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getDemoQuotaStatus } from "@/lib/auth/demo-guard";
 import {
   getArticleStatsSummary,
@@ -15,7 +17,7 @@ import { listTopics } from "@/lib/db/topics";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+async function HomeDynamicContent() {
   const [
     articles,
     articleStats,
@@ -32,11 +34,37 @@ export default async function HomePage() {
     getDemoQuotaStatus(),
   ]);
 
-  const queuedTopics = allTopics.filter((t) => t.status === "queued");
+  const queuedTopics = allTopics.filter(
+    (t) => t.status === "queued" && t.priority < 90
+  );
 
   return (
+    <>
+      {/* 1. Ringkasan KPI */}
+      <StatsCards
+        articleStats={articleStats}
+        runStats={runStats}
+        cachedBlogPosts={cachedBlogPosts}
+      />
+
+      {/* 2. Daftar Artikel Jadi */}
+      <ArticleGrid articles={articles} />
+
+      {/* 3. Panel Jalankan Sekarang (beri ruang ekstra di HP agar tidak mepet artikel terakhir) */}
+      <div className="pt-4 sm:pt-0">
+        <PipelineRunner
+          nextTopicTitle={queuedTopics[0]?.title ?? null}
+          initialQuota={initialQuota}
+        />
+      </div>
+    </>
+  );
+}
+
+export default function HomePage() {
+  return (
     <div className="mx-auto max-w-9xl space-y-8 px-4 py-6 sm:space-y-10 sm:px-20 sm:py-10">
-      {/* Header Editorial Ringkas */}
+      {/* Header Editorial Ringkas (statis: langsung tampil instan tanpa menunggu database) */}
       <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-6 sm:pb-7 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase sm:text-xs">
@@ -62,32 +90,18 @@ export default async function HomePage() {
             href="/queue"
             className="btn-ghost text-xs text-[#111318] underline underline-offset-4"
           >
-            <span>Lihat {queuedTopics.length} topik di antrean</span>
+            <span>Lihat antrean topik</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </section>
 
-      {/* 1. Ringkasan KPI */}
-      <StatsCards
-        articleStats={articleStats}
-        runStats={runStats}
-        cachedBlogPosts={cachedBlogPosts}
-      />
+      {/* Data dinamis Supabase di-stream via SSR Suspense dengan skeleton */}
+      <Suspense fallback={<HomeDynamicSkeleton />}>
+        <HomeDynamicContent />
+      </Suspense>
 
-      {/* 2. Daftar Artikel Jadi */}
-      <ArticleGrid articles={articles} />
-
-      {/* 3. Panel Jalankan Sekarang (beri ruang ekstra di HP agar tidak mepet artikel terakhir) */}
-      <div className="pt-4 sm:pt-0">
-        <PipelineRunner
-          nextTopicTitle={queuedTopics[0]?.title ?? null}
-          queuedCount={queuedTopics.length}
-          initialQuota={initialQuota}
-        />
-      </div>
-
-      {/* 4. Perbandingan Standar Kualitas */}
+      {/* 4. Perbandingan Standar Kualitas (statis: langsung tampil) */}
       <AuditComparison />
     </div>
   );

@@ -1,8 +1,10 @@
+import { Suspense, cache } from "react";
 import type { Metadata } from "next";
 import {
   RunHistoryClient,
   type EnrichedRunItem,
 } from "@/components/history/RunHistoryClient";
+import { HistoryDynamicSkeleton } from "@/components/skeletons/PageSkeletons";
 import { listArticles } from "@/lib/db/articles";
 import { getRunCostSummary, listRuns } from "@/lib/db/runs";
 import { listTopics } from "@/lib/db/topics";
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function HistoryPage() {
+const getHistoryDataCached = cache(async () => {
   const [runs, summary, topics, articles] = await Promise.all([
     listRuns(50),
     getRunCostSummary(),
@@ -56,9 +58,56 @@ export default async function HistoryPage() {
     };
   });
 
+  return { enrichedRuns, summary };
+});
+
+async function HistoryTotalBadge() {
+  const { enrichedRuns } = await getHistoryDataCached();
+  return (
+    <p className="text-xs font-semibold text-[#525866] tabular-nums">
+      Total tercatat: {enrichedRuns.length} proses
+    </p>
+  );
+}
+
+async function HistoryDynamicContent() {
+  const { enrichedRuns, summary } = await getHistoryDataCached();
+  return <RunHistoryClient runs={enrichedRuns} summary={summary} />;
+}
+
+export default function HistoryPage() {
   return (
     <div className="mx-auto max-w-9xl px-4 py-6 sm:px-20 sm:py-10">
-      <RunHistoryClient runs={enrichedRuns} summary={summary} />
+      <div className="space-y-8 sm:space-y-10">
+        {/* Header Editorial Halaman Riwayat & Biaya (statis: langsung tampil instan) */}
+        <section className="flex flex-col justify-between gap-4 border-b border-[#e2e5ec] pb-6 sm:pb-7 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-bold tracking-widest text-[#525866] uppercase sm:text-xs">
+              Transparansi Operasional &amp; Biaya
+            </p>
+            <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-[#111318] sm:text-4xl">
+              Riwayat Proses &amp;{" "}
+              <span className="yellow-marker">Perkiraan Biaya</span>
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#525866] sm:mt-3 sm:text-base">
+              Catatan lengkap seluruh proses penulisan otomatis harian maupun
+              uji manual, lengkap dengan durasi, perkiraan biaya per artikel,
+              dan ringkasan kendala jika ada.
+            </p>
+          </div>
+
+          <Suspense
+            fallback={<div className="h-4 w-32 animate-pulse bg-[#eceef2]" />}
+          >
+            <HistoryTotalBadge />
+          </Suspense>
+        </section>
+
+        {/* Data dinamis Supabase di-stream via SSR Suspense dengan skeleton */}
+        <Suspense fallback={<HistoryDynamicSkeleton />}>
+          <HistoryDynamicContent />
+        </Suspense>
+      </div>
     </div>
   );
 }

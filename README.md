@@ -109,23 +109,31 @@ flowchart TD
 
 ---
 
-## 5. Estimasi Biaya Realistis per Artikel & Proyeksi Bulanan
+## 5. Metode & Rumus Perhitungan Biaya per Artikel
 
-Perhitungan berikut diambil dari **pemakaian token aktual** yang tercatat di database Supabase untuk 1 artikel lengkap 6 tahap (sekitar 1.000+ kata) menggunakan model **`gemini-3.5-flash-lite`** dengan tarif referensi resmi **Gemini Developer API Paid Tier** (`$0.10 / 1M input token`, `$0.40 / 1M output token`, kurs `Rp16.000/USD`):
+Karena panjang draf dan jumlah revisi otomatis (0-2 kali) bervariasi di setiap artikel, sistem **tidak memakai angka biaya statis**. Sebaliknya, setiap eksekusi mencatat pemakaian `input_tokens` dan `output_tokens` aktual yang dilaporkan langsung oleh Google Gemini API (`usageMetadata`), lalu menghitung biayanya secara otomatis menggunakan tarif referensi resmi **Gemini Developer API (Paid Tier)** agar proyeksi produksi tetap realistis bagi tim Finance (meski demo dapat berjalan pada Free Tier).
 
-| Komponen Biaya | Pemakaian Aktual / Artikel | Biaya / Artikel | Proyeksi 30 Artikel / Bulan |
+### Rumus Perhitungan
+```text
+Biaya Input (USD)  = (input_tokens  / 1.000.000) x Tarif Input per 1M Token
+Biaya Output (USD) = (output_tokens / 1.000.000) x Tarif Output per 1M Token
+Total Biaya (USD)  = Biaya Input + Biaya Output + Biaya Grounding (jika diaktifkan)
+Total Biaya (IDR)  = Total Biaya (USD) x Kurs USD_TO_IDR_RATE (default Rp16.000)
+Proyeksi Bulanan   = Rata-Rata Biaya Aktual per Artikel x 30 Artikel
+```
+
+### Tabel Tarif Referensi & Komponen Biaya
+
+| Komponen | Sumber / Layanan | Tarif Referensi | Keterangan |
 | :--- | :--- | :--- | :--- |
-| **Token Input Gemini** (`gemini-3.5-flash-lite`) | ~7.910 - 18.500 token (tergantung revisi) | ~$0.0008 - $0.0019 (Rp13 - Rp30) | ~$0.036 (~Rp580) |
-| **Token Output Gemini** (`gemini-3.5-flash-lite`) | ~3.021 - 6.700 token (tergantung revisi) | ~$0.0012 - $0.0027 (Rp19 - Rp43) | ~$0.054 (~Rp860) |
-| **Riset Sumber Ilmiah** (PubMed, OpenAlex, CrossRef) | 2-4 kueri + verifikasi `HTTP 200` | Rp0 (API publik gratis) | Rp0 |
-| **Foto Sampul Bebas Hak Cipta** (Openverse, Wikimedia, Unsplash) | 1 foto unik terverifikasi | Rp0 (API publik gratis) | Rp0 |
-| **Hosting & Database** (Vercel Hobby + Supabase Free) | < 1% batas kuota gratis | Rp0 | Rp0 |
-| **Total Referensi Produksi (Model Saat Ini)** | **0x revisi: Rp32-Rp38 · 1x revisi: Rp73** | **Rata-rata ~Rp48 (`~$0.0030`)** | **~Rp1.440 / bulan (`~$0.09`)** |
+| **Model AI Default** | `gemini-3.5-flash-lite` | Input: `$0.10 / 1M token` · Output: `$0.40 / 1M token` | Cepat (~1-16 dtk/panggilan), batas Free Tier 500 RPD / 250K TPM. |
+| **Opsi Naik Model Produksi** | `gemini-3.5-flash` | Input: `$0.30 / 1M token` · Output: `$2.50 / 1M token` | Opsional pada worker produksi berbayar cukup dengan mengganti `GEMINI_MODEL`. |
+| **Google Search Grounding (Opsional)** | Gemini Grounding | `$35 / 1.000 kueri` (`~$0.035/kueri`) | Nonaktif di demo (`ENABLE_GEMINI_GROUNDING=false`); aktifkan opsional pada Paid Tier. |
+| **Riset Sumber Ilmiah** | PubMed, OpenAlex, CrossRef | `Rp0` | API ilmiah publik gratis dengan verifikasi aktif `HTTP 200`. |
+| **Foto Sampul Bebas Hak Cipta** | Openverse, Wikimedia, Unsplash | `Rp0` | Foto berlisensi komersial bebas hak cipta dengan kredit fotografer otomatis. |
+| **Hosting & Database Demo** | Vercel Hobby + Supabase Free | `Rp0` | Cukup untuk skala 1 artikel/hari (30 artikel/bulan). |
 
-**Catatan Proyeksi Skala Produksi Satu Persen**:
-* Pada mode demo Free Tier (`gemini-3.5-flash-lite`), batas kuotanya **500 permintaan/hari (RPD)** dan **250.000 token/menit (TPM)**; 1 artikel hanya memakai ~6 panggilan (~1,2% kuota harian).
-* Jika di produksi tim ingin menaikkan model ke **`gemini-3.5-flash`** (tarif `$0.30` input / `$2.50` output per 1M token), estimasi biayanya tetap sangat terjangkau: sekitar **Rp170 - Rp210 per artikel** (~Rp5.500 - Rp6.300/bulan untuk 30 artikel).
-* Jika ingin mengaktifkan **Google Search Grounding** (opsional lewat `ENABLE_GEMINI_GROUNDING=true` pada Paid Tier setelah kuota gratis habis), tambahan biayanya sekitar `$0.035` (~Rp560) per kueri pencarian.
+> Seluruh rincian pemakaian token aktual, biaya per proses (`Rp` & `USD`), rata-rata real-time per artikel, dan proyeksi 30 artikel/bulan dapat dilihat langsung pada halaman **[Riwayat & Biaya (`/history`)](https://automation-blog-navy.vercel.app/history)**.
 
 ---
 

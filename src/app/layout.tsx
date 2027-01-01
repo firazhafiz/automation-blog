@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { TopProgressBar } from "@/components/layout/TopProgressBar";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -50,6 +52,9 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${newsreader.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-[#f7f8fa] font-sans text-[#111318] antialiased selection:bg-[#fef08a] selection:text-[#111318]">
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
         <DemoBanner />
         <Navbar />
         <main className="flex-1">{children}</main>
