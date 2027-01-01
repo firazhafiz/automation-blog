@@ -76,8 +76,8 @@ export async function getDemoQuotaStatus(): Promise<DemoQuotaStatus> {
 }
 
 /**
- * Mencatat 1 pemakaian kuota harian (hanya dipanggil saat memulai run baru di Step 1,
- * bukan di setiap sub-langkah 2..6 agar 1 artikel = 1 kuota).
+ * Mencatat 1 pemakaian kuota harian (dipanggil tepat setelah artikel berhasil
+ * dibuat dan disimpan di Langkah 6 agar 1 artikel jadi = 1 kuota).
  */
 export async function consumeDemoQuota(): Promise<DemoQuotaStatus> {
   const { demoDailyRunLimit } = getDemoGuardEnv();

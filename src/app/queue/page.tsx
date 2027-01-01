@@ -2,6 +2,7 @@ import { Suspense, cache } from "react";
 import type { Metadata } from "next";
 import { TopicQueueClient } from "@/components/queue/TopicQueueClient";
 import { QueueDynamicSkeleton } from "@/components/skeletons/PageSkeletons";
+import { recoverStaleRunningRuns } from "@/lib/db/runs";
 import { listTopics } from "@/lib/db/topics";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,14 @@ export const metadata: Metadata = {
   },
 };
 
-const getTopicsCached = cache(async () => listTopics());
+const getTopicsCached = cache(async () => {
+  try {
+    await recoverStaleRunningRuns(5);
+  } catch {
+    // Tetap tampilkan antrean walau pemulihan run macet gagal sementara
+  }
+  return listTopics();
+});
 
 async function QueueTotalBadge() {
   const topics = await getTopicsCached();

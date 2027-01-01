@@ -6,7 +6,11 @@ import {
 } from "@/components/history/RunHistoryClient";
 import { HistoryDynamicSkeleton } from "@/components/skeletons/PageSkeletons";
 import { listArticles } from "@/lib/db/articles";
-import { getRunCostSummary, listRuns } from "@/lib/db/runs";
+import {
+  getRunCostSummary,
+  listRuns,
+  recoverStaleRunningRuns,
+} from "@/lib/db/runs";
 import { listTopics } from "@/lib/db/topics";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +27,12 @@ export const metadata: Metadata = {
 };
 
 const getHistoryDataCached = cache(async () => {
+  try {
+    await recoverStaleRunningRuns(5);
+  } catch {
+    // Tetap tampilkan riwayat walau pemulihan run macet gagal sementara
+  }
+
   const [runs, summary, topics, articles] = await Promise.all([
     listRuns(50),
     getRunCostSummary(),

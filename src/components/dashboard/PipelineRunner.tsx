@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
@@ -18,233 +17,40 @@ import {
 } from "lucide-react";
 import { formatIdr } from "@/lib/config/pricing";
 import type { DemoQuotaStatus } from "@/lib/auth/demo-guard";
+import { usePipelineRunner } from "@/components/dashboard/PipelineRunnerProvider";
 
 interface PipelineRunnerProps {
   nextTopicTitle: string | null;
   initialQuota: DemoQuotaStatus;
 }
 
-type StepUiStatus =
-  | "idle"
-  | "running"
-  | "success"
-  | "held"
-  | "skipped"
-  | "failed";
-
-interface StepProgressItem {
-  step: 1 | 2 | 3 | 4 | 5 | 6;
-  shortLabel: string;
-  label: string;
-  status: StepUiStatus;
-  message: string;
-  durationMs?: number;
-}
-
-const INITIAL_STEPS: StepProgressItem[] = [
-  {
-    step: 1,
-    shortLabel: "Topik",
-    label: "Memilih topik & pemeriksaan keamanan",
-    status: "idle",
-    message: "",
-  },
-  {
-    step: 2,
-    shortLabel: "Duplikasi",
-    label: "Memeriksa kesamaan topik di blog Satu Persen",
-    status: "idle",
-    message: "",
-  },
-  {
-    step: 3,
-    shortLabel: "Riset",
-    label: "Mencari sumber rujukan & foto sampul unik",
-    status: "idle",
-    message: "",
-  },
-  {
-    step: 4,
-    shortLabel: "Penulisan",
-    label: "Menulis artikel lengkap terstruktur",
-    status: "idle",
-    message: "",
-  },
-  {
-    step: 5,
-    shortLabel: "Kualitas",
-    label: "Menilai kualitas & perbaikan otomatis",
-    status: "idle",
-    message: "",
-  },
-  {
-    step: 6,
-    shortLabel: "Simpan",
-    label: "Menyimpan artikel & menghitung biaya",
-    status: "idle",
-    message: "",
-  },
-];
-
-interface StepApiResponse {
-  ok: boolean;
-  runId?: string;
-  step?: number;
-  status?: StepUiStatus;
-  message?: string;
-  shouldStop?: boolean;
-  nextStep?: number | null;
-  error?: string | null;
-  quota?: DemoQuotaStatus;
-  runSummary?: {
-    status: string;
-    durationMs: number;
-    estimatedCostIdr: number;
-    topicTitle: string | null;
-    articleSlug: string | null;
-    stepLogs: { step: number; durationMs: number }[];
-  };
-}
-
 export function PipelineRunner({
   nextTopicTitle,
   initialQuota,
 }: PipelineRunnerProps) {
-  const router = useRouter();
+  const {
+    steps,
+    isRunning,
+    errorBanner,
+    finalOutcome,
+    quota: contextQuota,
+    syncInitialQuota,
+    startRun,
+    resetProgress,
+  } = usePipelineRunner();
+
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [quota, setQuota] = useState<DemoQuotaStatus>(initialQuota);
-  const [steps, setSteps] = useState<StepProgressItem[]>(INITIAL_STEPS);
-  const [isRunning, setIsRunning] = useState(false);
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
-  const [finalOutcome, setFinalOutcome] = useState<{
-    status: "success" | "held" | "failed";
-    message: string;
-    articleSlug: string | null;
-    topicTitle: string | null;
-    durationMs: number;
-    costIdr: number;
-  } | null>(null);
 
-  const resetProgress = () => {
-    setSteps(INITIAL_STEPS);
-    setErrorBanner(null);
-    setFinalOutcome(null);
-  };
+  useEffect(() => {
+    syncInitialQuota(initialQuota);
+  }, [initialQuota, syncInitialQuota]);
 
-  const updateStep = (
-    stepNum: number,
-    patch: Partial<Omit<StepProgressItem, "step" | "label" | "shortLabel">>
-  ) => {
-    setSteps((prev) =>
-      prev.map((item) => (item.step === stepNum ? { ...item, ...patch } : item))
-    );
-  };
+  const quota = contextQuota ?? initialQuota;
 
   const handleRun = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isRunning) return;
-
-    if (!password.trim()) {
-      setErrorBanner("Masukkan password akses demo terlebih dahulu.");
-      return;
-    }
-
-    setIsRunning(true);
-    setErrorBanner(null);
-    setFinalOutcome(null);
-    setSteps(INITIAL_STEPS);
-
-    let currentRunId: string | undefined;
-
-    try {
-      for (let stepNum = 1; stepNum <= 6; stepNum++) {
-        updateStep(stepNum, {
-          status: "running",
-          message: "Sedang diproses...",
-        });
-
-        const res = await fetch("/api/pipeline/step", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            step: stepNum,
-            runId: currentRunId,
-            password: password.trim(),
-          }),
-        });
-
-        const data = (await res.json()) as StepApiResponse;
-
-        if (data.quota) {
-          setQuota(data.quota);
-        }
-
-        if (!res.ok || !data.ok) {
-          const errMsg =
-            data.error ||
-            data.message ||
-            "Terjadi kendala saat menjalankan tahap ini.";
-          updateStep(stepNum, {
-            status: "failed",
-            message: errMsg,
-          });
-          setErrorBanner(errMsg);
-          if (data.runSummary) {
-            setFinalOutcome({
-              status: "failed",
-              message: errMsg,
-              articleSlug: null,
-              topicTitle: data.runSummary.topicTitle,
-              durationMs: data.runSummary.durationMs,
-              costIdr: data.runSummary.estimatedCostIdr,
-            });
-          }
-          break;
-        }
-
-        currentRunId = data.runId ?? currentRunId;
-        const stepLog = data.runSummary?.stepLogs?.find(
-          (l) => l.step === stepNum
-        );
-        const stepStatus: StepUiStatus = data.status ?? "success";
-
-        updateStep(stepNum, {
-          status: stepStatus,
-          message: data.message ?? "Selesai",
-          durationMs: stepLog?.durationMs,
-        });
-
-        if (data.shouldStop || !data.nextStep) {
-          const summaryStatus =
-            data.runSummary?.status === "success"
-              ? "success"
-              : data.runSummary?.status === "held"
-                ? "held"
-                : "failed";
-
-          setFinalOutcome({
-            status: summaryStatus,
-            message: data.message ?? "Proses selesai.",
-            articleSlug: data.runSummary?.articleSlug ?? null,
-            topicTitle: data.runSummary?.topicTitle ?? null,
-            durationMs: data.runSummary?.durationMs ?? 0,
-            costIdr: data.runSummary?.estimatedCostIdr ?? 0,
-          });
-
-          router.refresh();
-          break;
-        }
-      }
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Koneksi terputus saat menjalankan proses.";
-      setErrorBanner(msg);
-    } finally {
-      setIsRunning(false);
-    }
+    await startRun(password);
   };
 
   const hasStarted = steps.some((s) => s.status !== "idle");

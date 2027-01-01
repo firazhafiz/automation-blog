@@ -103,6 +103,23 @@ export async function executeSinglePipelineStep(params: {
     throw new Error(`Run (${runId}) tidak ditemukan di database.`);
   }
 
+  if (run.status !== "running") {
+    return {
+      ok: false,
+      step,
+      status: "failed",
+      message:
+        run.error_message ||
+        "Proses telah dihentikan sebelumnya sehingga tahap berikutnya dibatalkan.",
+      shouldStop: true,
+      nextStep: null,
+      run,
+      error:
+        run.error_message ||
+        "Proses telah dihentikan sebelumnya sehingga tahap berikutnya dibatalkan.",
+    };
+  }
+
   const prevState = parsePipelineState(run.pipeline_state);
   const startedAtMs = new Date(run.started_at).getTime();
   const stepStartMs = Date.now();

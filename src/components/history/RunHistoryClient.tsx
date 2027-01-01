@@ -76,6 +76,13 @@ function formatFriendlyErrorSummary(rawError: string, currentStep: number): stri
     return `Rangkaian antar tahap terhenti sementara pada Tahap ${currentStep}; topik tetap aman di antrean untuk diproses kembali.`;
   }
   if (
+    lower.includes("dimuat ulang") ||
+    lower.includes("tab ditutup") ||
+    lower.includes("dibatalkan")
+  ) {
+    return `Proses dihentikan di Tahap ${Math.max(1, currentStep)} karena halaman dimuat ulang atau tab ditutup; topik otomatis dikembalikan ke antrean dan kuota tidak terpotong.`;
+  }
+  if (
     lower.includes("timeout") ||
     lower.includes("melebihi batas waktu") ||
     lower.includes("tidak selesai dalam batas waktu") ||

@@ -6,6 +6,7 @@ import {
   getDemoQuotaStatus,
   verifyDemoPassword,
 } from "@/lib/auth/demo-guard";
+import { recoverStaleRunningRuns } from "@/lib/db/runs";
 import {
   executeSinglePipelineStep,
   startPipelineRun,
@@ -102,8 +103,15 @@ export async function POST(req: Request) {
   try {
     let quota = await getDemoQuotaStatus();
 
-    // 2. Untuk Langkah 1: cek batas kuota harian, buat run baru, dan catat 1 pemakaian kuota
+    // 2. Untuk Langkah 1: pulihkan run macet >5 menit, cek batas kuota harian, dan buat run baru
+    // (Kuota baru dicatat berkurang setelah artikel selesai dibuat & disimpan di Langkah 6)
     if (step === 1) {
+      try {
+        await recoverStaleRunningRuns(5);
+      } catch {
+        // Jangan gagalkan run baru bila pemulihan stale bermasalah
+      }
+
       if (!quota.allowed) {
         return NextResponse.json(
           {
@@ -120,7 +128,6 @@ export async function POST(req: Request) {
         preferredTopicId: topicId,
       });
       runId = started.run.id;
-      quota = await consumeDemoQuota();
     } else if (!runId) {
       return NextResponse.json(
         {
@@ -139,6 +146,16 @@ export async function POST(req: Request) {
     });
 
     const state = exec.result?.state;
+
+    // 4. Catat 1 pemakaian kuota harian setelah artikel selesai dibuat & disimpan di Langkah 6
+    if (
+      step === 6 &&
+      exec.ok &&
+      exec.run.status === "success" &&
+      Boolean(state?.savedArticleSlug)
+    ) {
+      quota = await consumeDemoQuota();
+    }
 
     return NextResponse.json(
       {
